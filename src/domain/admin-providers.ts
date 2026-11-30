@@ -20,7 +20,7 @@ const MAX_PROVIDERS = 1000;
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
 /** The key must not travel in the clear, so plain http is for this machine only. */
-export function adminApiConfig(url: string | undefined, key: string | undefined): AdminApiConfig | "unset" | "invalid" {
+export function adminApiConfig(url: string | undefined, key: string | undefined, path = "/api/v1/game-providers"): AdminApiConfig | "unset" | "invalid" {
   const base = url?.trim() ?? "";
   const secret = key?.trim() ?? "";
   if (!base || !secret) return "unset";
@@ -32,7 +32,7 @@ export function adminApiConfig(url: string | undefined, key: string | undefined)
   }
   const safe = parsed.protocol === "https:" || (parsed.protocol === "http:" && LOCAL.has(parsed.hostname));
   if (!safe || parsed.username || parsed.password || secret.length < MIN_KEY) return "invalid";
-  return { url: new URL("/api/v1/game-providers", parsed).toString(), key: secret };
+  return { url: new URL(path, parsed).toString(), key: secret };
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

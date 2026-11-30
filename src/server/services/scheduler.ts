@@ -1,25 +1,22 @@
 import "server-only";
 import { hostname } from "node:os";
-import { outsideTx, q1, run, tolerateMissingTable, withLock } from "@/server/db";
-import { invalidate } from "@/server/cache";
-import { ambReady } from "@/server/amb";
-import { closeGameDay, syncCatalog } from "./games";
+import { outsideTx, run, withLock } from "@/server/db";
+import { closeGameDay } from "./games";
 import { dayKey, dayStartMs } from "@/core/rules/time";
 import { pruneSessions } from "./auth";
 import { pruneRateLimits } from "./ratelimit";
 
 /**
- * Background work the member site still owns: clean up old sessions and rate-limit rows, refresh
- * the game catalog once a day, and close yesterday's games. Rounds, results, settlement, deposit
- * expiry, the audit chain and the report summaries are run by the back-office app's scheduler (its
- * own lock, `chokprathan-admin:scheduler`). Every app instance runs the timer, but a MariaDB named
- * lock lets only one of them do the work at a time.
+ * Background work the member site still owns: clean up old sessions and rate-limit rows, and close
+ * yesterday's games. Rounds, results, settlement, deposit expiry, the audit chain, the report
+ * summaries and the game catalog are run by the back-office app's scheduler (its own lock,
+ * `chokprathan-admin:scheduler`). Every app instance runs the timer, but a MariaDB named lock lets
+ * only one of them do the work at a time.
  */
 type State = {
   timer?: ReturnType<typeof setInterval>;
   lastTick: number;
   lastPrune: number;
-  lastCatalogCheck?: number;
   lastGameClose?: number;
   ticking: boolean;
 };
@@ -54,8 +51,6 @@ export async function tick(now = Date.now()) {
   } finally {
     state.ticking = false;
   }
-  // The game catalog refreshes once a day, on its own lock.
-  void refreshGameCatalog(now);
   void closeYesterdayGames(now);
 }
 
@@ -69,21 +64,6 @@ async function closeYesterdayGames(now: number) {
     await withLock("chokprathan:game-day", () => closeGameDay(dayKey(dayStartMs(today) - 1), now));
   } catch (error) {
     console.error("[scheduler] closing the game day failed:", error instanceof Error ? error.message : error);
-  }
-}
-
-const CATALOG_EVERY = 24 * 60 * 60_000;
-
-async function refreshGameCatalog(now: number) {
-  if (!ambReady() || now - (state.lastCatalogCheck ?? 0) < 10 * 60_000) return;
-  state.lastCatalogCheck = now;
-  try {
-    const last = await tolerateMissingTable(() => q1<{ t: number | null }>("SELECT MAX(synced_at) AS t FROM game_products"), undefined);
-    if (last === undefined || (last.t && now - Number(last.t) < CATALOG_EVERY)) return;
-    await withLock("chokprathan:games-sync", () => syncCatalog(now));
-    invalidate("games:");
-  } catch (error) {
-    console.error("[scheduler] game catalog sync failed:", error instanceof Error ? error.message : error);
   }
 }
 

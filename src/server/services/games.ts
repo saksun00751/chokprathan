@@ -1,7 +1,7 @@
 import "server-only";
 import { collectDebt } from "@/core/wallet/debt";
 import { randomUUID } from "node:crypto";
-import { ambUsername, groupOf, productName, userIdOf } from "@/domain/game-products";
+import { userIdOf } from "@/domain/game-products";
 import {
   SC,
   adjustBalance,
@@ -23,16 +23,18 @@ import {
   type WireTxn,
 } from "@/domain/seamless";
 import { dayStartMs } from "@/core/rules/time";
-import { insertMany, json, q, q1, run, tolerateMissingTable, tx } from "@/server/db";
+import { insertMany, q, q1, run, tolerateMissingTable, tx } from "@/server/db";
 import { lobbyProducts, offered, type ProviderInfo, type StockedProduct } from "@/domain/admin-providers";
 import { adminProviders } from "@/server/admin-api";
-import { ambCurrency, ambGames, ambLogin, ambPrefix, ambProducts, ambReady, type AmbGame } from "@/server/amb";
+import { launchReady, requestLaunch } from "@/server/admin-launch";
+import { ambCurrency, ambPrefix } from "@/server/amb";
 import { isBlocked } from "./blocklist";
 import { getSettings } from "./settings";
 import { move } from "./wallet";
 
 /**
- * Game aggregator callbacks, catalog, and launching (rules in src/domain/seamless.ts). Every
+ * Game aggregator callbacks, the games members can play, and launching (rules in
+ * src/domain/seamless.ts). The back office syncs the catalog and asks for game URLs. Every
  * callback runs in one transaction with the member's row locked, so the balance the provider is told
  * is always the balance that was changed, and concurrent callbacks for one member queue up.
  */
@@ -329,73 +331,7 @@ export const listStockedProducts = () =>
 /** Products members can play. `providers` is the back office's answer; null goes by the database. */
 export const listPlayableProducts = async (providers: ProviderInfo[] | null = null) => lobbyProducts(await listStockedProducts(), providers);
 
-const nameOf = (g: AmbGame) => (g.name || g.locale?.en || g.locale?.EN || g.locale?.th || g.locale?.TH || g.code).slice(0, 160);
-const namesOf = (g: AmbGame) => {
-  const l = g.locale ?? {};
-  const pick = (k: string) => (typeof l[k] === "string" ? l[k] : typeof l[k.toUpperCase()] === "string" ? l[k.toUpperCase()] : undefined);
-  const out = { th: pick("th"), en: pick("en"), cn: pick("cn") };
-  return out.th || out.en || out.cn ? json.str(out) : null;
-};
-
-/** Replace one product's games with what the aggregator lists now. */
-async function storeGames(productId: string, games: AmbGame[], now: number) {
-  const group = groupOf(productId, games[0]?.type ?? games[0]?.category);
-  await tx(async () => {
-    await run("DELETE FROM game_catalog WHERE product_id = ?", productId);
-    const seen = new Set<string>();
-    const rows = games
-      .filter((g) => !seen.has(g.code) && seen.add(g.code))
-      .map((g, i) => [
-        productId,
-        g.code,
-        nameOf(g),
-        namesOf(g),
-        (g.type ?? g.category ?? "").slice(0, 30) || null,
-        typeof g.img === "string" && /^https:\/\//.test(g.img) ? g.img.slice(0, 500) : null,
-        Number.isInteger(g.rank) ? g.rank! : i + 1,
-      ]);
-    if (rows.length) await insertMany("game_catalog", ["product_id", "code", "name", "names", "type", "img", "rank_no"], rows);
-    await run("UPDATE game_products SET games = ?, grp = ?, synced_at = ? WHERE product_id = ?", rows.length, group, now, productId);
-  });
-}
-
-/** Pull the products and games this agent may offer. Products staff switched off stay off. */
-export async function syncCatalog(now = Date.now()): Promise<{ products: number; games: number; failed: string[] }> {
-  const ids = await ambProducts();
-  for (const id of ids) {
-    await run(
-      `INSERT INTO game_products (product_id, name, grp, available, synced_at) VALUES (?, ?, ?, 1, ?)
-       ON DUPLICATE KEY UPDATE name = VALUES(name), available = 1, synced_at = VALUES(synced_at)`,
-      id,
-      productName(id),
-      groupOf(id),
-      now,
-    );
-  }
-  if (ids.length) await run(`UPDATE game_products SET available = 0 WHERE product_id NOT IN (${ids.map(() => "?").join(", ")})`, ...ids);
-  const failed: string[] = [];
-  let games = 0;
-  for (let i = 0; i < ids.length; i += 4) {
-    await Promise.all(
-      ids.slice(i, i + 4).map(async (id) => {
-        try {
-          const list = await ambGames(id);
-          await storeGames(id, list, now);
-          games += list.length;
-        } catch (error) {
-          failed.push(id);
-          console.error("[games] catalog sync failed for", id, error instanceof Error ? error.message : error);
-        }
-      }),
-    );
-  }
-  return { products: ids.length, games, failed };
-}
-
 /* ---------- launching ---------- */
-
-/** The aggregator's languages; Lao and Khmer fall back to English. */
-const LANGUAGE: Record<string, string> = { th: "th", en: "en", my: "my", lo: "en", km: "en" };
 
 export type LaunchError = "off" | "notFound" | "blocked" | "failed";
 
@@ -407,7 +343,7 @@ export async function launchGame(
   mobile: boolean,
   lang: string,
 ): Promise<{ ok: true; url: string } | { ok: false; error: LaunchError }> {
-  if (!ambReady()) return { ok: false, error: "off" };
+  if (!launchReady()) return { ok: false, error: "off" };
   const [product, game, user, providers] = await Promise.all([
     q1<{ enabled: number; available: number }>("SELECT enabled, available FROM game_products WHERE product_id = ?", productId),
     q1<{ code: string }>("SELECT code FROM game_catalog WHERE product_id = ? AND code = ?", productId, gameCode),
@@ -418,22 +354,9 @@ export async function launchGame(
   if (!user || user.role !== "member" || user.status !== "active") return { ok: false, error: "blocked" };
   if (await isBlocked({ phone: user.phone, bankCode: user.bank_code, bankAccount: user.bank_account, name: user.name, bankName: user.bank_name }))
     return { ok: false, error: "blocked" };
-  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
-  try {
-    const url = await ambLogin({
-      username: ambUsername(ambPrefix(), userId),
-      productId,
-      gameCode,
-      isMobileLogin: mobile,
-      sessionToken: randomUUID(),
-      language: LANGUAGE[lang] ?? "en",
-      callbackUrl: site ? `${site}/games` : undefined,
-    });
-    return { ok: true, url };
-  } catch (error) {
-    console.error("[games] launch failed:", productId, error instanceof Error ? error.message : error);
-    return { ok: false, error: "failed" };
-  }
+  // The back office holds the aggregator's key and asks it for the URL.
+  const r = await requestLaunch({ userId, productId, gameCode, mobile, language: lang });
+  return r.ok ? r : { ok: false, error: r.error };
 }
 
 /* ---------- daily close: cashback on game losses ---------- */
