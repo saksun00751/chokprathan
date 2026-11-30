@@ -74,7 +74,17 @@ async function GamesBody({ searchParams }: Pick<PageProps<"/[lang]/games">, "sea
                 className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-card p-3 text-white shadow-card"
                 style={{ background: `linear-gradient(140deg, oklch(0.38 0.13 ${HUE[p.group]}), oklch(0.26 0.1 ${HUE[p.group] + 20}))` }}
               >
-                <Icon className="absolute top-3 right-3 size-6 text-white/70 transition-transform group-hover:scale-110" aria-hidden="true" />
+                {p.logo ? (
+                  // Uploaded in the back office; the name below already says which provider it is.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`/media/${p.logo}`}
+                    alt=""
+                    className="absolute top-3 right-3 h-10 w-24 object-contain object-right transition-transform group-hover:scale-110"
+                  />
+                ) : (
+                  <Icon className="absolute top-3 right-3 size-6 text-white/70 transition-transform group-hover:scale-110" aria-hidden="true" />
+                )}
                 <span className="text-base leading-tight font-semibold">{p.name}</span>
                 <span className="text-xs text-white/80">
                   {g.categories[p.group]} · {fmt(g.gamesCount, { n: p.games })}

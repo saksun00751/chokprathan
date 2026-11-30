@@ -924,6 +924,12 @@ export const MIGRATIONS: Migration[] = [
     name: "lotto names per language",
     statements: ["ALTER TABLE lottos ADD COLUMN IF NOT EXISTS i18n TEXT NULL"],
   },
+  {
+    version: 18,
+    name: "game provider logos",
+    // An uploaded file name, set in the back office. Catalog syncs never write it.
+    statements: ["ALTER TABLE game_products ADD COLUMN IF NOT EXISTS logo VARCHAR(48) NULL"],
+  },
 ];
 
 /** A MariaDB string literal (only for the fixed, trusted text above). */

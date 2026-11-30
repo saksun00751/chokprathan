@@ -24,6 +24,8 @@ import {
 } from "@/domain/seamless";
 import { dayStartMs } from "@/core/rules/time";
 import { insertMany, json, q, q1, run, tolerateMissingTable, tx } from "@/server/db";
+import { lobbyProducts, offered, type ProviderInfo, type StockedProduct } from "@/domain/admin-providers";
+import { adminProviders } from "@/server/admin-api";
 import { ambCurrency, ambGames, ambLogin, ambPrefix, ambProducts, ambReady, type AmbGame } from "@/server/amb";
 import { isBlocked } from "./blocklist";
 import { getSettings } from "./settings";
@@ -317,6 +319,16 @@ export async function handleCallback(action: Callback, body: unknown, now = Date
 
 /* ---------- catalog ---------- */
 
+/** Products with games, whether or not they are offered. */
+export const listStockedProducts = () =>
+  tolerateMissingTable(
+    () => q<StockedProduct>("SELECT product_id, name, grp, games, logo, enabled, available FROM game_products WHERE games > 0 ORDER BY sort, name"),
+    [],
+  );
+
+/** Products members can play. `providers` is the back office's answer; null goes by the database. */
+export const listPlayableProducts = async (providers: ProviderInfo[] | null = null) => lobbyProducts(await listStockedProducts(), providers);
+
 const nameOf = (g: AmbGame) => (g.name || g.locale?.en || g.locale?.EN || g.locale?.th || g.locale?.TH || g.code).slice(0, 160);
 const namesOf = (g: AmbGame) => {
   const l = g.locale ?? {};
@@ -396,12 +408,13 @@ export async function launchGame(
   lang: string,
 ): Promise<{ ok: true; url: string } | { ok: false; error: LaunchError }> {
   if (!ambReady()) return { ok: false, error: "off" };
-  const [product, game, user] = await Promise.all([
+  const [product, game, user, providers] = await Promise.all([
     q1<{ enabled: number; available: number }>("SELECT enabled, available FROM game_products WHERE product_id = ?", productId),
     q1<{ code: string }>("SELECT code FROM game_catalog WHERE product_id = ? AND code = ?", productId, gameCode),
     q1<UserRow>("SELECT id, role, status, balance, phone, name, bank_code, bank_account, bank_name FROM users WHERE id = ?", userId),
+    adminProviders({ fresh: true }),
   ]);
-  if (!product || product.enabled !== 1 || product.available !== 1 || !game) return { ok: false, error: "notFound" };
+  if (!product || !offered(productId, product, providers) || !game) return { ok: false, error: "notFound" };
   if (!user || user.role !== "member" || user.status !== "active") return { ok: false, error: "blocked" };
   if (await isBlocked({ phone: user.phone, bankCode: user.bank_code, bankAccount: user.bank_account, name: user.name, bankName: user.bank_name }))
     return { ok: false, error: "blocked" };

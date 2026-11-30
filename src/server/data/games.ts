@@ -6,6 +6,9 @@ import { getI18n } from "@/i18n/rsc";
 import { memo } from "@/server/cache";
 import { GAME_CATALOG_TTL_MS, GAME_PRODUCTS_TTL_MS } from "@/server/cache-ttl";
 import { json, q, tolerateMissingTable } from "@/server/db";
+import { lobbyProducts } from "@/domain/admin-providers";
+import { adminProviders } from "@/server/admin-api";
+import { listStockedProducts } from "@/server/services/games";
 import { getViewer } from "@/server/session";
 
 export interface LobbyProduct {
@@ -13,6 +16,8 @@ export interface LobbyProduct {
   name: string;
   group: GameGroup;
   games: number;
+  /** An uploaded file name; null shows the group's icon. */
+  logo: string | null;
 }
 
 export interface LobbyGame {
@@ -26,17 +31,8 @@ const localName = (names: string | null, fallback: string, lang: Locale) => {
   return (lang === "th" ? n.th || n.en : n.en || n.th) || fallback;
 };
 
-/** Products members can play: switched on, offered by the aggregator, and with games. Cached briefly. */
-const playable = () =>
-  memo("games:products", GAME_PRODUCTS_TTL_MS, () =>
-    tolerateMissingTable(
-      () =>
-        q<{ product_id: string; name: string; grp: string; games: number }>(
-          "SELECT product_id, name, grp, games FROM game_products WHERE enabled = 1 AND available = 1 AND games > 0 ORDER BY sort, name",
-        ),
-      [],
-    ),
-  );
+/** The products with games, cached briefly; the back office's answer has its own cache. */
+const stocked = () => memo("games:products", GAME_PRODUCTS_TTL_MS, listStockedProducts);
 
 /**
  * The games lobby: products by group (slots, live casino, sports, other) and, for a chosen
@@ -46,8 +42,15 @@ const playable = () =>
 export async function getGameLobby({ group, product }: { group?: string; product?: string }) {
   const { lang } = await getI18n();
   await io();
-  const [rows, viewer] = await Promise.all([playable(), getViewer()]);
-  const all: LobbyProduct[] = rows.map((p) => ({ id: p.product_id, name: p.name, group: isGameGroup(p.grp) ? p.grp : "other", games: Number(p.games) }));
+  const [products, providers, viewer] = await Promise.all([stocked(), adminProviders(), getViewer()]);
+  const rows = lobbyProducts(products, providers);
+  const all: LobbyProduct[] = rows.map((p) => ({
+    id: p.product_id,
+    name: p.name,
+    group: isGameGroup(p.grp) ? p.grp : "other",
+    games: Number(p.games),
+    logo: p.logo,
+  }));
   if (all.length === 0) return { ready: false as const };
   const g = isGameGroup(group) ? group : null;
   const selected = product ? (all.find((p) => p.id === product) ?? null) : null;
