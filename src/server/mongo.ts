@@ -3,7 +3,7 @@ import { MongoClient, type Db } from "mongodb";
 
 /**
  * MongoDB holds what does not need MariaDB's transactions: uploaded images (GridFS), summary
- * statistics for the dashboard and reports, and sign-in / referral-click logs. Money never lives
+ * statistics for the dashboard and reports, and sign-in / referral-click / game-callback logs. Money never lives
  * here. Every caller treats `null` (not configured, or unreachable) as "use the MariaDB path".
  *
  * The production cluster is shared with other sites, so this module only ever opens the app's own
@@ -17,6 +17,7 @@ export const COLL = {
   authLog: "auth_log",
   auditLog: "audit_log",
   refClicks: "ref_clicks",
+  gameCallbacks: "game_callbacks",
 } as const;
 
 export const MEDIA_BUCKET = "media";
@@ -79,6 +80,7 @@ export async function ensureMongoIndexes(log: (line: string) => void = () => {})
       { key: { atDate: 1 }, expireAfterSeconds: 400 * DAY_SECONDS },
     ]),
     db.collection(COLL.refClicks).createIndex({ userId: 1 }),
+    db.collection(COLL.gameCallbacks).createIndexes([{ key: { userId: 1, at: -1 } }, { key: { atDate: 1 }, expireAfterSeconds: 90 * DAY_SECONDS }]),
     db.collection(COLL.auditLog).createIndex({ seq: 1 }, { unique: true }),
   ]);
   log(`mongo: indexes ready in ${db.databaseName}`);
