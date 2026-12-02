@@ -1,6 +1,7 @@
 import "server-only";
 import { hostname } from "node:os";
 import { outsideTx, run, withLock } from "@/server/db";
+import { archiveOldGames } from "./game-archive";
 import { closeGameDay } from "./games";
 import { dayKey, dayStartMs } from "@/core/rules/time";
 import { pruneSessions } from "./auth";
@@ -18,6 +19,7 @@ type State = {
   lastTick: number;
   lastPrune: number;
   lastGameClose?: number;
+  nextArchive?: number;
   ticking: boolean;
 };
 const state = ((globalThis as unknown as { __chokprathanScheduler?: State }).__chokprathanScheduler ??= {
@@ -52,6 +54,7 @@ export async function tick(now = Date.now()) {
     state.ticking = false;
   }
   void closeYesterdayGames(now);
+  void archiveGames(now);
 }
 
 /** Half an hour after midnight (Bangkok), yesterday's games are closed and their cashback paid. */
@@ -64,6 +67,20 @@ async function closeYesterdayGames(now: number) {
     await withLock("chokprathan:game-day", () => closeGameDay(dayKey(dayStartMs(today) - 1), now));
   } catch (error) {
     console.error("[scheduler] closing the game day failed:", error instanceof Error ? error.message : error);
+  }
+}
+
+/** Once a day, move old game records out of MariaDB; sooner again while a backlog remains. */
+async function archiveGames(now: number) {
+  if (now < (state.nextArchive ?? 0)) return;
+  state.nextArchive = now + 10 * 60_000;
+  try {
+    const r = await withLock("chokprathan:game-archive", () => archiveOldGames(now));
+    if (!r.ran) return;
+    if (r.value.txns > 0) console.info(`[scheduler] archived ${r.value.txns} game transactions and ${r.value.moves} moves`);
+    if (!r.value.more) state.nextArchive = now + 24 * 60 * 60_000;
+  } catch (error) {
+    console.error("[scheduler] archiving games failed:", error instanceof Error ? error.message : error);
   }
 }
 

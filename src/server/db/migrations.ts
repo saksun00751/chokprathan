@@ -930,6 +930,19 @@ export const MIGRATIONS: Migration[] = [
     // An uploaded file name, set in the back office. Catalog syncs never write it.
     statements: ["ALTER TABLE game_products ADD COLUMN IF NOT EXISTS logo VARCHAR(48) NULL"],
   },
+  {
+    version: 19,
+    name: "archived game transaction ids",
+    // The ids of transactions moved to the MongoDB archive, so a repeat of one is still refused.
+    statements: [
+      `CREATE TABLE IF NOT EXISTS game_txn_archived (
+        product_id VARCHAR(40) NOT NULL,
+        txn_id VARCHAR(120) NOT NULL,
+        archived_at BIGINT NOT NULL,
+        PRIMARY KEY (product_id, txn_id)
+      ) ${T}`,
+    ],
+  },
 ];
 
 /** A MariaDB string literal (only for the fixed, trusted text above). */
@@ -939,6 +952,7 @@ function sqlText(value: string): string {
 
 /** Every table the app owns, children first (safe order for DROP). */
 export const APP_TABLES = [
+  "game_txn_archived",
   "game_days",
   "game_daily",
   "game_moves",

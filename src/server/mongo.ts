@@ -3,8 +3,9 @@ import { MongoClient, type Db } from "mongodb";
 
 /**
  * MongoDB holds what does not need MariaDB's transactions: uploaded images (GridFS), summary
- * statistics for the dashboard and reports, and sign-in / referral-click / game-callback logs. Money never lives
- * here. Every caller treats `null` (not configured, or unreachable) as "use the MariaDB path".
+ * statistics for the dashboard and reports, and sign-in / referral-click / game-callback logs.
+ * Balances never live here; finished game records older than 90 days are archived here. Every caller
+ * treats `null` (not configured, or unreachable) as "use the MariaDB path".
  *
  * The production cluster is shared with other sites, so this module only ever opens the app's own
  * database (`MONGODB_DB`) and never runs commands above it.
@@ -18,6 +19,8 @@ export const COLL = {
   auditLog: "audit_log",
   refClicks: "ref_clicks",
   gameCallbacks: "game_callbacks",
+  gameTxnsArchive: "game_txns_archive",
+  gameMovesArchive: "game_moves_archive",
 } as const;
 
 export const MEDIA_BUCKET = "media";

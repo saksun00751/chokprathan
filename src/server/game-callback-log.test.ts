@@ -65,6 +65,14 @@ describe("game callback log", () => {
     expect(String(warn.mock.calls[0])).toContain("placeBets PGSOFT cp000123 10002");
   });
 
+  test("keeps balance checks only when they did not succeed", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await writeCallbackLog(entry({ action: "checkBalance" }));
+    expect(mongo.insert).not.toHaveBeenCalled();
+    await writeCallbackLog(entry({ action: "checkBalance", status: 10001 }));
+    expect(mongo.insert).toHaveBeenCalledTimes(1);
+  });
+
   test("limits how many refused calls a minute are kept, since anyone can send them", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     for (let i = 0; i < 100; i++) await writeCallbackLog(entry({ refused: "signature", status: 30002, at: 600_000 + i }));

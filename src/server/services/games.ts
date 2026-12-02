@@ -29,6 +29,7 @@ import { adminProviders } from "@/server/admin-api";
 import { launchReady, requestLaunch } from "@/server/admin-launch";
 import { ambCurrency, ambPrefix } from "@/server/amb";
 import { isBlocked } from "./blocklist";
+import { wasArchived } from "./game-archive";
 import { getSettings } from "./settings";
 import { move } from "./wallet";
 
@@ -201,6 +202,9 @@ async function persist(userId: number, productId: string, snap: Snapshot, out: O
         if ((error as { errno?: number }).errno === 1062) throw new Collision();
         throw error;
       }
+      // Its row may have moved to the archive: the id is still taken. Asked after the insert, which
+      // waits for an archiving that is deleting that very row.
+      if (await wasArchived(productId, c.txnId)) throw new Collision();
     }
   }
   if (out.balanceAfter !== out.balanceBefore) await run("UPDATE users SET balance = ? WHERE id = ?", out.balanceAfter, userId);

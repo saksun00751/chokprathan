@@ -61,6 +61,8 @@ export function callbackDoc(e: CallbackLog, prefix: string) {
 const refusals = { minute: 0, n: 0 };
 
 export async function writeCallbackLog(e: CallbackLog): Promise<void> {
+  // The aggregator asks for balances constantly: only a check that went wrong says anything.
+  if (e.action === "checkBalance" && e.status === 0 && !e.refused) return;
   try {
     if (e.refused) {
       const minute = Math.floor(e.at / 60_000);
