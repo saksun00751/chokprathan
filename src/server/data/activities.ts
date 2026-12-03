@@ -130,5 +130,5 @@ export async function getHomeCheckin() {
   const [viewer, { checkin }] = await Promise.all([getViewer(), getSetting("activities")]);
   if (!checkin.enabled || viewer?.role !== "member") return null;
   const me = await checkinState(viewer.id, checkin);
-  return me.ready ? { rewards: checkin.rewards, minDeposit: checkin.minDeposit, me } : null;
+  return me.ready ? { rewards: checkin.rewards, requireDeposit: checkin.requireDeposit, minDeposit: checkin.minDeposit, me } : null;
 }

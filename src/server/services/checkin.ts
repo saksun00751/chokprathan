@@ -1,14 +1,14 @@
 import "server-only";
 import { dayKey } from "@/core/rules/time";
-import { checkinDay, checkinSince, type CheckinSettings } from "@/domain/activities";
+import { checkinDay, checkinMissing, checkinSince, type CheckinSettings } from "@/domain/activities";
 import { q1, run, tx } from "@/server/db";
 import { isBlocked, memberIdentity } from "./blocklist";
 import { movePoints } from "./points";
 import { getSetting } from "./settings";
 
 /**
- * The daily check-in (rules in src/domain/activities.ts): points for coming back each day, for
- * members whose money came in recently. One transaction: the day's row, then its points.
+ * The daily check-in (rules in src/domain/activities.ts): points for coming back each day, if the
+ * settings ask for it only for members whose money came in recently. One transaction: the day's row, then its points.
  */
 
 export type CheckinError = "off" | "already" | "deposit" | "blocked" | "notReady";
@@ -39,12 +39,14 @@ async function read(userId: number, settings: CheckinSettings, now: number) {
     userId,
     today,
   );
-  // Approved deposits and credit added by staff; bonuses do not count.
-  const money = await q1<{ s: number | null }>(
-    "SELECT SUM(amount) AS s FROM transactions WHERE user_id = ? AND created_at >= ? AND wallet = 'balance' AND type IN ('deposit','adjust') AND amount > 0",
-    userId,
-    checkinSince(now, settings.withinDays),
-  );
+  // Approved deposits and credit added by staff; bonuses do not count. Not looked up when not asked for.
+  const money = settings.requireDeposit
+    ? await q1<{ s: number | null }>(
+        "SELECT SUM(amount) AS s FROM transactions WHERE user_id = ? AND created_at >= ? AND wallet = 'balance' AND type IN ('deposit','adjust') AND amount > 0",
+        userId,
+        checkinSince(now, settings.withinDays),
+      )
+    : undefined;
   const streak = checkinDay(last ? { dayKey: last.day_key, streakDay: Number(last.streak_day) } : null, today);
   return { today, ...streak, deposited: Number(money?.s ?? 0) };
 }
@@ -71,7 +73,7 @@ export async function checkIn(
     return await tx(async () => {
       const s = await read(userId, checkin, now);
       if (s.claimed) throw new Refusal("already");
-      if (s.deposited < checkin.minDeposit) throw new Refusal("deposit");
+      if (checkinMissing(checkin, s.deposited) > 0) throw new Refusal("deposit");
       const earned = checkin.rewards[s.day - 1];
       let id: number;
       try {

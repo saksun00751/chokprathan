@@ -171,6 +171,7 @@ export const site: typeof th = {
     checkin: {
       title: "Daily check-in",
       rule: "Deposit ฿{amount} or more within the last {days} days to check in once a day. Missing a day starts over.",
+      ruleOpen: "Check in once a day. Missing a day starts over.",
       day: "Day {n}",
       today: "Today",
       claimed: "Claimed",

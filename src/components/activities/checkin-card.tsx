@@ -4,6 +4,7 @@ import { ArrowRight, CalendarCheck, Check } from "lucide-react";
 import Link from "next/link";
 import { useTransition } from "react";
 import { formatBaht } from "@/core/rules/money";
+import { checkinMissing } from "@/domain/activities";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/client";
@@ -28,11 +29,13 @@ function useCheckIn() {
 /** The 7-day streak and today's check-in button. */
 export function CheckinCard({
   rewards,
+  requireDeposit,
   withinDays,
   minDeposit,
   me,
 }: {
   rewards: number[];
+  requireDeposit: boolean;
   withinDays: number;
   minDeposit: number;
   /** null when signed out */
@@ -43,11 +46,11 @@ export function CheckinCard({
   const { pending, claim } = useCheckIn();
   const day = me?.day ?? 1;
   const claimedUpTo = me ? (me.claimed ? day : day - 1) : 0;
-  const missing = me ? Math.max(0, minDeposit - me.deposited) : 0;
+  const missing = me ? checkinMissing({ requireDeposit, minDeposit }, me.deposited) : 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-ink-2">{fmt(c.rule, { amount: formatBaht(minDeposit, { decimals: "auto" }), days: withinDays })}</p>
+      <p className="text-sm text-ink-2">{requireDeposit ? fmt(c.rule, { amount: formatBaht(minDeposit, { decimals: "auto" }), days: withinDays }) : c.ruleOpen}</p>
       <ol className="grid grid-cols-4 gap-2 sm:grid-cols-7">
         {rewards.map((points, i) => {
           const n = i + 1;
@@ -98,11 +101,11 @@ export function CheckinCard({
 }
 
 /** One line for the home page: today's day of the streak, and the button or what is still missing. */
-export function CheckinStrip({ rewards, minDeposit, me }: { rewards: number[]; minDeposit: number; me: CheckinState }) {
+export function CheckinStrip({ rewards, requireDeposit, minDeposit, me }: { rewards: number[]; requireDeposit: boolean; minDeposit: number; me: CheckinState }) {
   const { t } = useI18n();
   const c = t.site.activities.checkin;
   const { pending, claim } = useCheckIn();
-  const missing = Math.max(0, minDeposit - me.deposited);
+  const missing = checkinMissing({ requireDeposit, minDeposit }, me.deposited);
 
   return (
     <section aria-label={c.title} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-3.5 shadow-card">

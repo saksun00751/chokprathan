@@ -56,7 +56,7 @@ async function ActivitiesBody() {
             <CalendarCheck className="size-5 text-brand" aria-hidden="true" />
             {a.checkin.title}
           </h2>
-          <CheckinCard rewards={checkin.rewards} withinDays={checkin.withinDays} minDeposit={checkin.minDeposit} me={checkin.me} />
+          <CheckinCard rewards={checkin.rewards} requireDeposit={checkin.requireDeposit} withinDays={checkin.withinDays} minDeposit={checkin.minDeposit} me={checkin.me} />
         </Card>
       )}
 

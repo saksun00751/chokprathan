@@ -47,6 +47,11 @@ describe.skipIf(!hasTestDb)("daily check-in on MariaDB", () => {
     expect(await checkinState(little, settings, now)).toEqual({ ready: true, claimed: false, day: 1, deposited: 299_00 });
   });
 
+  test("with the deposit condition off, a member who never deposited may check in", async () => {
+    await setSetting("activities", { ...DEFAULT_ACTIVITIES, checkin: { ...settings, requireDeposit: false } }, now);
+    expect(await checkIn(await member("0866666666"), now)).toEqual({ ok: true, day: 1, earned: 1, points: 1 });
+  });
+
   test("off means off", async () => {
     await setSetting("activities", DEFAULT_ACTIVITIES, now);
     expect(await checkIn(await member("0855555555", 300_00), now)).toEqual({ ok: false, error: "off" });
