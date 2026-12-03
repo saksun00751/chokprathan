@@ -943,6 +943,12 @@ export const MIGRATIONS: Migration[] = [
       ) ${T}`,
     ],
   },
+  {
+    version: 20,
+    name: "game provider icons",
+    // A file the back office keeps in its own folder; the site fetches it through the back office's API.
+    statements: ["ALTER TABLE game_products ADD COLUMN IF NOT EXISTS icon VARCHAR(48) NULL"],
+  },
 ];
 
 /** A MariaDB string literal (only for the fixed, trusted text above). */

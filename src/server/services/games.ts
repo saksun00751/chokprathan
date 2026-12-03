@@ -326,11 +326,19 @@ export async function handleCallback(action: Callback, body: unknown, now = Date
 /* ---------- catalog ---------- */
 
 /** Products with games, whether or not they are offered. */
-export const listStockedProducts = () =>
-  tolerateMissingTable(
-    () => q<StockedProduct>("SELECT product_id, name, grp, games, logo, enabled, available FROM game_products WHERE games > 0 ORDER BY sort, name"),
+export const listStockedProducts = () => {
+  const select = (icon: "icon" | "NULL AS icon") =>
+    q<StockedProduct>(`SELECT product_id, name, grp, games, logo, ${icon}, enabled, available FROM game_products WHERE games > 0 ORDER BY sort, name`);
+  // 1054: the icon column (migration 20) is not there yet.
+  return tolerateMissingTable(
+    () =>
+      select("icon").catch((error: { errno?: number }) => {
+        if (error.errno === 1054) return select("NULL AS icon");
+        throw error;
+      }),
     [],
   );
+};
 
 /** Products members can play. `providers` is the back office's answer; null goes by the database. */
 export const listPlayableProducts = async (providers: ProviderInfo[] | null = null) => lobbyProducts(await listStockedProducts(), providers);

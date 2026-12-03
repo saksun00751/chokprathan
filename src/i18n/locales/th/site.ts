@@ -169,5 +169,9 @@ export const site = {
     noGames: "ไม่พบเกม",
     play: "เล่น",
     signInToPlay: "เข้าสู่ระบบเพื่อเล่นเกม",
+    searchProvider: "ค้นหาค่าย",
+    noProviders: "ไม่พบค่าย",
+    viewAll: "ดูทั้งหมด",
+    providersCount: "{n} ค่าย",
   },
 };

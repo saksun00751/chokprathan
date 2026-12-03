@@ -1,4 +1,5 @@
 /** The game providers as the back office's API describes them, and how they apply to this site. Pure. */
+import { isIconName } from "./game-icon";
 
 export interface ProviderInfo {
   id: string;
@@ -8,6 +9,7 @@ export interface ProviderInfo {
   enabled: boolean;
   available: boolean;
   logo: string | null;
+  icon: string | null;
 }
 
 export interface AdminApiConfig {
@@ -39,12 +41,13 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 
 function parseOne(v: unknown): ProviderInfo | null {
   if (!isRecord(v)) return null;
-  const { id, name, group, sort, enabled, available, logo } = v;
+  const { id, name, group, sort, enabled, available, logo, icon } = v;
   if (typeof id !== "string" || !/^[A-Za-z0-9_]{1,40}$/.test(id)) return null;
   if (typeof name !== "string" || typeof group !== "string" || !Number.isInteger(sort)) return null;
   if (typeof enabled !== "boolean" || typeof available !== "boolean") return null;
   if (logo !== null && (typeof logo !== "string" || !/^[a-z0-9-]{1,40}\.(png|jpg|webp)$/.test(logo))) return null;
-  return { id, name, group, sort: sort as number, enabled, available, logo };
+  // An older back office sends no icon, and a bad one costs only that picture, not the whole answer.
+  return { id, name, group, sort: sort as number, enabled, available, logo, icon: isIconName(icon) ? icon : null };
 }
 
 /** null unless the whole answer is good: a broken or empty list must not empty the games page. */
@@ -62,6 +65,7 @@ export interface StockedProduct {
   grp: string;
   games: number;
   logo: string | null;
+  icon: string | null;
   enabled: number;
   available: number;
 }
@@ -75,10 +79,10 @@ export function offered(productId: string, row: { enabled: number; available: nu
 
 export function lobbyProducts(rows: StockedProduct[], providers: ProviderInfo[] | null) {
   const shown = rows.filter((r) => offered(r.product_id, r, providers));
-  if (!providers) return shown.map(({ product_id, name, grp, games, logo }) => ({ product_id, name, grp, games, logo }));
+  if (!providers) return shown.map(({ product_id, name, grp, games, logo, icon }) => ({ product_id, name, grp, games, logo, icon }));
   const byId = new Map(providers.map((p) => [p.id, p]));
   return shown
     .map((r) => ({ row: r, p: byId.get(r.product_id)! }))
     .sort((a, b) => a.p.sort - b.p.sort || a.p.name.localeCompare(b.p.name))
-    .map(({ row, p }) => ({ product_id: row.product_id, name: p.name, grp: p.group, games: row.games, logo: p.logo }));
+    .map(({ row, p }) => ({ product_id: row.product_id, name: p.name, grp: p.group, games: row.games, logo: p.logo, icon: p.icon }));
 }

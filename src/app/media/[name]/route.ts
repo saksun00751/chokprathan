@@ -1,5 +1,7 @@
 import { connection } from "next/server";
 import { cookies } from "next/headers";
+import { isIconName } from "@/domain/game-icon";
+import { adminIcon } from "@/server/game-icons";
 import { SESSION_COOKIE, userFromToken } from "@/server/services/auth";
 import { readImage } from "@/server/uploads";
 
@@ -11,8 +13,8 @@ import { readImage } from "@/server/uploads";
 export async function GET(_request: Request, { params }: RouteContext<"/media/[name]">) {
   await connection();
   const { name } = await params;
-  const file = await readImage(name);
-  if (!file) return new Response("Not found", { status: 404 });
+  const file = isIconName(name) ? await iconFile(name) : await readImage(name);
+  if (!file) return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
   const headers: Record<string, string> = {
     "Content-Type": file.type,
     "X-Content-Type-Options": "nosniff",
@@ -28,4 +30,10 @@ export async function GET(_request: Request, { params }: RouteContext<"/media/[n
     headers["Cache-Control"] = "public, max-age=31536000, immutable";
   }
   return new Response(new Uint8Array(file.bytes), { headers });
+}
+
+/** Provider icons live on the back office's disk. */
+async function iconFile(name: string) {
+  const bytes = await adminIcon(name);
+  return bytes ? { bytes, type: "image/webp", kind: "banner" as const, ownerId: null } : null;
 }

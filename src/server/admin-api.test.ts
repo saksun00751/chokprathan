@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createProviderSource } from "./admin-api";
 
 const config = { url: "https://admin.test/api/v1/game-providers", key: "k".repeat(32) };
-const provider = (id: string) => ({ id, name: id, group: "slot", sort: 0, enabled: true, available: true, logo: null });
+const provider = (id: string) => ({ id, name: id, group: "slot", sort: 0, enabled: true, available: true, logo: null, icon: null });
 const good = (id: string) => async () => Response.json({ providers: [provider(id)] });
 const fail = async () => new Response("no", { status: 401 });
 

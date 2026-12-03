@@ -170,5 +170,9 @@ export const site: typeof th = {
     noGames: "រកមិនឃើញហ្គេម",
     play: "លេង",
     signInToPlay: "ចូលគណនីដើម្បីលេងហ្គេម",
+    searchProvider: "ស្វែងរកអ្នកផ្តល់",
+    noProviders: "រកមិនឃើញអ្នកផ្តល់",
+    viewAll: "មើលទាំងអស់",
+    providersCount: "អ្នកផ្តល់ {n}",
   },
 };

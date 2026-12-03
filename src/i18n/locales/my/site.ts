@@ -172,5 +172,9 @@ export const site: typeof th = {
     noGames: "ဂိမ်း မတွေ့ပါ",
     play: "ကစားရန်",
     signInToPlay: "ကစားရန် ဝင်ရောက်ပါ",
+    searchProvider: "ဂိမ်းကုမ္ပဏီရှာရန်",
+    noProviders: "ဂိမ်းကုမ္ပဏီ မတွေ့ပါ",
+    viewAll: "အားလုံးကြည့်ရန်",
+    providersCount: "ကုမ္ပဏီ {n} ခု",
   },
 };

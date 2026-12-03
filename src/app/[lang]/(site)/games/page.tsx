@@ -1,19 +1,18 @@
 import Link from "next/link";
-import { ChevronLeft, Dices, Gamepad2, Trophy, Volleyball } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Suspense } from "react";
 import { PageHeader, Skeleton, TabLinks } from "@/components/ui/primitives";
-import { GAME_GROUPS, type GameGroup } from "@/domain/game-products";
+import { GAME_GROUPS } from "@/domain/game-products";
 import { fmt } from "@/i18n/format";
 import { getI18n, pageMeta } from "@/i18n/rsc";
 import { getGameLobby } from "@/server/data/games";
 import { getGames, type GameCategory } from "@/server/data/member";
 import { GameGrid } from "./game-grid";
 import { PlayGrid } from "./play-grid";
+import { ProviderGrid } from "./provider-grid";
 
 export const generateMetadata = () => pageMeta("games");
 
-const ICON: Record<GameGroup, typeof Gamepad2> = { slot: Gamepad2, casino: Dices, sport: Volleyball, other: Trophy };
-const HUE: Record<GameGroup, number> = { slot: 282, casino: 22, sport: 150, other: 250 };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export default async function GamesPage({ searchParams }: PageProps<"/[lang]/games">) {
@@ -64,36 +63,8 @@ async function GamesBody({ searchParams }: Pick<PageProps<"/[lang]/games">, "sea
   return (
     <>
       <TabLinks label={g.tabsLabel} className="mb-5" items={tabs} />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {lobby.products.map((p) => {
-          const Icon = ICON[p.group];
-          return (
-            <li key={p.id}>
-              <Link
-                href={`/games?group=${p.group}&product=${encodeURIComponent(p.id)}`}
-                className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-card p-3 text-white shadow-card"
-                style={{ background: `linear-gradient(140deg, oklch(0.38 0.13 ${HUE[p.group]}), oklch(0.26 0.1 ${HUE[p.group] + 20}))` }}
-              >
-                {p.logo ? (
-                  // Uploaded in the back office; the name below already says which provider it is.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`/media/${p.logo}`}
-                    alt=""
-                    className="absolute top-3 right-3 h-10 w-24 object-contain object-right transition-transform group-hover:scale-110"
-                  />
-                ) : (
-                  <Icon className="absolute top-3 right-3 size-6 text-white/70 transition-transform group-hover:scale-110" aria-hidden="true" />
-                )}
-                <span className="text-base leading-tight font-semibold">{p.name}</span>
-                <span className="text-xs text-white/80">
-                  {g.categories[p.group]} · {fmt(g.gamesCount, { n: p.games })}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      {/* Keyed by group: a search typed on one tab does not follow to the next. */}
+      <ProviderGrid key={lobby.group ?? "all"} products={lobby.products} group={lobby.group} />
     </>
   );
 }

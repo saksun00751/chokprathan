@@ -18,6 +18,7 @@ export interface LobbyProduct {
   games: number;
   /** An uploaded file name; null shows the group's icon. */
   logo: string | null;
+  icon: string | null;
 }
 
 export interface LobbyGame {
@@ -50,6 +51,7 @@ export async function getGameLobby({ group, product }: { group?: string; product
     group: isGameGroup(p.grp) ? p.grp : "other",
     games: Number(p.games),
     logo: p.logo,
+    icon: p.icon,
   }));
   if (all.length === 0) return { ready: false as const };
   const g = isGameGroup(group) ? group : null;

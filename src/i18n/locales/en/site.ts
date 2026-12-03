@@ -170,5 +170,9 @@ export const site: typeof th = {
     noGames: "No games found",
     play: "Play",
     signInToPlay: "Sign in to play",
+    searchProvider: "Search providers",
+    noProviders: "No providers found",
+    viewAll: "View all",
+    providersCount: "{n} providers",
   },
 };

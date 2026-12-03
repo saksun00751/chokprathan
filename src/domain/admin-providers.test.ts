@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { adminApiConfig, lobbyProducts, offered, parseProviders } from "./admin-providers";
 
 const KEY = "k".repeat(32);
-const provider = (id: string, over: object = {}) => ({ id, name: id, group: "slot", sort: 0, enabled: true, available: true, logo: null, ...over });
+const provider = (id: string, over: object = {}) => ({ id, name: id, group: "slot", sort: 0, enabled: true, available: true, logo: null, icon: null, ...over });
 
 describe("adminApiConfig", () => {
   test("needs both values", () => {
@@ -21,8 +21,13 @@ describe("adminApiConfig", () => {
 
 describe("parseProviders", () => {
   test("reads a good answer", () => {
-    const list = [provider("PGSOFT", { logo: "game-0a1b.webp" })];
+    const list = [provider("PGSOFT", { logo: "game-0a1b.webp", icon: "icon-pgsoft-0a1b2c3d.webp" })];
     expect(parseProviders({ providers: list })).toEqual(list);
+  });
+  test("takes an answer with no icon, and drops only a bad one", () => {
+    const old = { ...provider("A"), icon: undefined };
+    const bad = provider("B", { icon: "../x.webp" });
+    expect(parseProviders({ providers: [old, bad] })?.map((p) => p.icon)).toEqual([null, null]);
   });
   test.each([
     ["not an object", null],
@@ -37,24 +42,24 @@ describe("parseProviders", () => {
   ])("refuses %s", (_, body) => expect(parseProviders(body)).toBeNull());
 });
 
-const row = (product_id: string, over: object = {}) => ({ product_id, name: `db ${product_id}`, grp: "slot", games: 2, logo: null, enabled: 1, available: 1, ...over });
+const row = (product_id: string, over: object = {}) => ({ product_id, name: `db ${product_id}`, grp: "slot", games: 2, logo: null, icon: null, enabled: 1, available: 1, ...over });
 
 describe("lobbyProducts", () => {
   test("without the API, shows what the database offers, in its order", () => {
     expect(lobbyProducts([row("B"), row("A", { enabled: 0 }), row("C", { available: 0 })], null)).toEqual([
-      { product_id: "B", name: "db B", grp: "slot", games: 2, logo: null },
+      { product_id: "B", name: "db B", grp: "slot", games: 2, logo: null, icon: null },
     ]);
   });
   test("with the API, takes names, groups, logos, order and visibility from it, and game counts from the database", () => {
     const api = [
-      provider("A", { name: "Alpha", group: "casino", sort: 2, logo: "game-a.webp" }),
+      provider("A", { name: "Alpha", group: "casino", sort: 2, logo: "game-a.webp", icon: "icon-a-0a1b2c3d.webp" }),
       provider("B", { name: "Beta", sort: 1 }),
       provider("C", { enabled: false }),
       provider("D"),
     ];
     expect(lobbyProducts([row("A", { enabled: 0 }), row("B"), row("C"), row("E")], api)).toEqual([
-      { product_id: "B", name: "Beta", grp: "slot", games: 2, logo: null },
-      { product_id: "A", name: "Alpha", grp: "casino", games: 2, logo: "game-a.webp" },
+      { product_id: "B", name: "Beta", grp: "slot", games: 2, logo: null, icon: null },
+      { product_id: "A", name: "Alpha", grp: "casino", games: 2, logo: "game-a.webp", icon: "icon-a-0a1b2c3d.webp" },
     ]);
   });
 });

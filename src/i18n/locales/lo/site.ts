@@ -170,5 +170,9 @@ export const site: typeof th = {
     noGames: "ບໍ່ພົບເກມ",
     play: "ຫຼິ້ນ",
     signInToPlay: "ເຂົ້າສູ່ລະບົບເພື່ອຫຼິ້ນເກມ",
+    searchProvider: "ຄົ້ນຫາຄ່າຍ",
+    noProviders: "ບໍ່ພົບຄ່າຍ",
+    viewAll: "ເບິ່ງທັງໝົດ",
+    providersCount: "{n} ຄ່າຍ",
   },
 };
