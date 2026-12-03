@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Sparkles, Target } from "lucide-react";
+import { CalendarCheck, Sparkles, Target } from "lucide-react";
 import { Suspense } from "react";
+import { CheckinCard } from "@/components/activities/checkin-card";
 import { GuessGame } from "@/components/activities/guess-game";
 import { LuckyWheel } from "@/components/activities/lucky-wheel";
 import { Card, PageHeader, Skeleton } from "@/components/ui/primitives";
@@ -30,8 +31,8 @@ export default async function ActivitiesPage() {
 async function ActivitiesBody() {
   const [data, { t }] = await Promise.all([getActivitiesPage(), getI18n()]);
   const a = t.site.activities;
-  const { me, wheel, guess, pointRule } = data;
-  if (!wheel.enabled && !guess.enabled) {
+  const { me, wheel, guess, checkin, pointRule } = data;
+  if (!wheel.enabled && !guess.enabled && !checkin.enabled) {
     return <p className="rounded-card border border-line bg-surface px-5 py-10 text-center text-ink-3">{a.closed}</p>;
   }
   return (
@@ -48,6 +49,16 @@ async function ActivitiesBody() {
           </Link>
         </p>
       </div>
+
+      {checkin.enabled && (
+        <Card className="p-5">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+            <CalendarCheck className="size-5 text-brand" aria-hidden="true" />
+            {a.checkin.title}
+          </h2>
+          <CheckinCard rewards={checkin.rewards} withinDays={checkin.withinDays} minDeposit={checkin.minDeposit} me={checkin.me} />
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
         {wheel.enabled && (

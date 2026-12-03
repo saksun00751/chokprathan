@@ -168,6 +168,18 @@ export const site: typeof th = {
       lost: "No win",
       refunded: "Points refunded",
     },
+    checkin: {
+      title: "Daily check-in",
+      rule: "Deposit ฿{amount} or more within the last {days} days to check in once a day. Missing a day starts over.",
+      day: "Day {n}",
+      today: "Today",
+      claimed: "Claimed",
+      button: "Check in for {n} pts",
+      done: "Checked in today. Come back tomorrow.",
+      need: "Deposit ฿{amount} more to check in",
+      signIn: "Sign in to check in",
+      notReady: "Check-in is not ready yet. Please try again later.",
+    },
   },
   games: {
     description: "Uses the same wallet as the lottery, and every game counts toward cashback too.",

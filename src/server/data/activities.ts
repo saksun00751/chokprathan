@@ -4,6 +4,7 @@ import { dayKey, dayStartMs } from "@/core/rules/time";
 import { lottoShort, roundName } from "@/i18n/labels";
 import { getI18n } from "@/i18n/rsc";
 import { q, q1, tolerateMissingTable } from "@/server/db";
+import { checkinState } from "@/server/services/checkin";
 import { listLottos } from "@/server/services/lottos";
 import { getSetting } from "@/server/services/settings";
 import { getViewer } from "@/server/session";
@@ -100,10 +101,13 @@ export async function getActivitiesPage() {
     };
   }
 
+  const checkinMine = settings.checkin.enabled && viewer && viewer.role === "member" ? await checkinState(viewer.id, settings.checkin, now) : null;
+
   return {
     signedIn: !!me,
     me,
     pointRule: rule,
+    checkin: { ...settings.checkin, me: checkinMine },
     wheel: { enabled: wheel.enabled, cost: wheel.cost, dailyLimit: wheel.dailyLimit, turnoverX: wheel.turnoverX, prizes: wheel.prizes },
     guess: {
       enabled: guess.enabled,

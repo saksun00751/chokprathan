@@ -2,9 +2,11 @@
 
 import { refresh } from "next/cache";
 import type { Dict } from "@/i18n/dictionaries";
+import { fmt } from "@/i18n/format";
 import { errorsT } from "@/i18n/server";
 import type { ActionResult } from "@/lib/action";
 import { placeGuess, spinWheel, type PlayError } from "@/server/services/activities";
+import { checkIn, type CheckinError } from "@/server/services/checkin";
 import { limitLocal } from "@/server/services/ratelimit";
 import { getViewer } from "@/server/session";
 
@@ -54,4 +56,25 @@ export async function placeGuessAction(roundId: number, number: string): Promise
   if (!r.ok) return { ok: false, error: playMessage(e, r.error) };
   refresh();
   return { ok: true, message: e.activities.guessed, data: { points: r.points } };
+}
+
+/** Today's check-in. */
+export async function checkInAction(): Promise<ActionResult> {
+  const e = await errorsT();
+  const viewer = await member();
+  if (!viewer) return { ok: false, error: e.generic.memberOnly };
+  if (!limitLocal(`checkin:${viewer.id}`, 5, 10_000).ok) return { ok: false, error: e.generic.tooFast };
+  const r = await checkIn(viewer.id);
+  if (!r.ok) {
+    const m: Record<CheckinError, string> = {
+      off: e.activities.off,
+      already: e.activities.checkinAlready,
+      deposit: e.activities.checkinDeposit,
+      blocked: e.auth.accountBlocked,
+      notReady: e.activities.notReady,
+    };
+    return { ok: false, error: m[r.error] };
+  }
+  refresh();
+  return { ok: true, message: fmt(e.activities.checkedIn, { n: r.earned }) };
 }

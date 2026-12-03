@@ -227,6 +227,9 @@ export const errors: typeof th = {
     badPrize: "ဆုသည် ฿1 မှ ฿1,000,000 ဖြစ်ရမည်။",
     badMax: "တစ်ကြိမ်ထွက်လျှင် ဂဏန်းအရေအတွက်သည် 1 မှ 100 ဖြစ်ရမည်။",
     badLottos: "ခန့်မှန်းရန် ထီ အနည်းဆုံး တစ်ခု ရွေးပါ။",
+    checkinAlready: "ယနေ့ Check-in ပြီးပါပြီ",
+    checkinDeposit: "ငွေသွင်းပမာဏ Check-in သတ်မှတ်ချက် မပြည့်သေးပါ",
+    checkedIn: "Check-in ပြီးပါပြီ၊ {n} ပွိုင့်ရရှိသည်",
   },
   games: {
     off: "ဂိမ်းများ မဖွင့်ရသေးပါ။",

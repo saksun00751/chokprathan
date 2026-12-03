@@ -227,6 +227,9 @@ export const errors: typeof th = {
     badPrize: "The prize must be ฿1 to ฿1,000,000.",
     badMax: "Numbers per draw must be 1 to 100.",
     badLottos: "Choose at least one lottery to guess on.",
+    checkinAlready: "You already checked in today",
+    checkinDeposit: "Your recent deposits are below the check-in minimum",
+    checkedIn: "Checked in: +{n} pts",
   },
   games: {
     off: "Games aren't available yet.",
