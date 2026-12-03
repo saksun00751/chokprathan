@@ -13,7 +13,7 @@ import { RoundCard, RoundCardSkeleton } from "@/components/lotto/round-card";
 import { ButtonLink } from "@/components/ui/button";
 import { ServerTimeSync } from "@/components/ui/clock";
 import { Flag } from "@/components/ui/flag";
-import { Card, Money, SectionTitle, Skeleton } from "@/components/ui/primitives";
+import { Card, EmptyState, Money, SectionTitle, Skeleton } from "@/components/ui/primitives";
 import { RateChip } from "@/components/ui/rate-chip";
 import { getHomeCheckin } from "@/server/data/activities";
 import { getHomeSlides } from "@/server/data/banners";
@@ -22,6 +22,7 @@ import { getLatestResults } from "@/server/data/lobby";
 import { getSiteInfo } from "@/server/data/site";
 import { getI18n } from "@/i18n/rsc";
 import { fmt } from "@/i18n/format";
+import { cn } from "@/lib/cn";
 import { getViewer } from "@/server/session";
 
 export default async function HomePage() {
@@ -29,10 +30,6 @@ export default async function HomePage() {
     <div className="flex flex-col gap-6 sm:gap-8">
       <Suspense fallback={<Skeleton className="h-[216px] rounded-card sm:h-[260px] lg:h-[300px]" />}>
         <HomeSlider />
-      </Suspense>
-      {/* No placeholder: most of the time there is no strip to show. */}
-      <Suspense fallback={null}>
-        <HomeCheckin />
       </Suspense>
       <Suspense fallback={<Skeleton className="h-40 rounded-card" />}>
         <HomeTop />
@@ -84,18 +81,12 @@ async function HomeTop() {
   const announcement = (site.announcementI18n as Record<string, string>)[lang] || site.announcement;
   return (
     <div className="flex flex-col gap-3">
-      {announcement && (
-        <p className="flex items-start gap-2.5 rounded-control bg-brand-soft px-4 py-2.5 text-sm text-brand-soft-ink">
-          <Megaphone className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {announcement}
-        </p>
-      )}
       <section aria-label={h.walletLabel} className="relative overflow-hidden rounded-card bg-brand-deep p-5 text-white sm:p-7">
         <Guilloche className="absolute -top-28 -right-32 size-[460px] text-white" strokeOpacity={0.13} />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-2 -bottom-3 hidden w-44 sm:block md:right-56 md:bottom-0 lg:w-52">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-2 -bottom-3 hidden w-44 sm:block md:right-72 md:bottom-0 lg:w-52">
           <CoinStack className="w-[62%]" count={5} />
-          <Coin className="absolute top-[-34%] right-[4%] w-[38%] rotate-12 motion-safe:animate-float" />
-          <CoinTilt className="absolute top-[6%] right-[-10%] w-[34%] -rotate-12 motion-safe:animate-float [animation-delay:-1.6s]" />
+          <Coin className="absolute top-[-34%] right-[4%] w-[38%] rotate-12" />
+          <CoinTilt className="absolute top-[6%] right-[-10%] w-[34%] -rotate-12" />
         </div>
         <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -123,12 +114,22 @@ async function HomeTop() {
       </section>
       <div className="grid grid-cols-2 gap-3">
         <StatLink href="/bills" icon={<Receipt className="size-5" />} label={h.pending}>
-          {fmt(h.pendingBills, { n: summary.pendingBills })} · <Money satang={summary.pendingStake} decimals="auto" />
+          {fmt(h.pendingBills, { n: summary.pendingBills })} · <Money satang={summary.pendingStake} />
         </StatLink>
         <StatLink href="/bills?status=won" icon={<Trophy className="size-5" />} label={h.weekWins}>
-          <Money satang={summary.weekWinnings} decimals="auto" className={summary.weekWinnings > 0 ? "text-gold-text" : undefined} />
+          <Money satang={summary.weekWinnings} className={summary.weekWinnings > 0 ? "text-gold-text" : undefined} />
         </StatLink>
       </div>
+      {/* No placeholder: most of the time there is no strip to show. */}
+      <Suspense fallback={null}>
+        <HomeCheckin />
+      </Suspense>
+      {announcement && (
+        <p className="flex items-start gap-2.5 rounded-control bg-brand-soft px-4 py-2.5 text-sm text-brand-soft-ink">
+          <Megaphone className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {announcement}
+        </p>
+      )}
     </div>
   );
 }
@@ -188,7 +189,8 @@ async function HomeLive() {
         >
           {h.closingSoon}
         </SectionTitle>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {/* One or two rounds share the whole row instead of leaving most of it empty. */}
+        <div className={cn("grid gap-3", closingSoon.length === 1 ? "grid-cols-1" : closingSoon.length === 2 ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3")}>
           {closingSoon.map((r) => (
             <RoundCard key={r.id} round={r} serverNow={serverNow} />
           ))}
@@ -242,6 +244,16 @@ async function HomeResults() {
         {t.site.home.latestResults}
       </SectionTitle>
       <Card className="divide-y divide-line">
+        {list.length === 0 && (
+          <EmptyState
+            title={t.site.home.noResults}
+            action={
+              <ButtonLink href="/lotto" variant="secondary" size="sm">
+                {t.site.home.noResultsAction}
+              </ButtonLink>
+            }
+          />
+        )}
         {list.map((r) => (
           <Link key={r.roundId} href={`/results/${r.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-panel">
             <Flag code={r.flag} className="size-6" />

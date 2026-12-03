@@ -117,7 +117,7 @@ export function CheckinStrip({ rewards, requireDeposit, minDeposit, me }: { rewa
           {c.title} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         <p className="text-xs text-ink-3">
-          {fmt(c.day, { n: me.day })} · <span className="tnum">+{rewards[me.day - 1].toLocaleString("en-US")}</span>
+          {fmt(c.day, { n: me.day })} · <span className="tnum">{fmt(c.reward, { n: rewards[me.day - 1].toLocaleString("en-US") })}</span>
           {!me.claimed && missing > 0 && ` · ${fmt(c.need, { amount: formatBaht(missing, { decimals: "auto" }) })}`}
         </p>
       </div>

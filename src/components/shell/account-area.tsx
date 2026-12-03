@@ -5,6 +5,7 @@ import { Money, Skeleton } from "@/components/ui/primitives";
 import { getI18n } from "@/i18n/rsc";
 import { getViewer } from "@/server/session";
 import { AccountMenu } from "./account-menu";
+import { HeaderMoneyActions } from "./header-money-actions";
 import { SessionWatch } from "./session-watch";
 
 export async function AccountArea() {
@@ -31,14 +32,7 @@ export async function AccountArea() {
         <Wallet className="size-4" aria-hidden="true" />
         <Money satang={viewer.balance} className="text-sm font-semibold" />
       </Link>
-      <div className="hidden gap-2 md:flex">
-        <ButtonLink href="/wallet/deposit" size="sm">
-          {t.site.account.deposit}
-        </ButtonLink>
-        <ButtonLink href="/wallet/withdraw" variant="secondary" size="sm">
-          {t.site.account.withdraw}
-        </ButtonLink>
-      </div>
+      <HeaderMoneyActions />
       <AccountMenu name={viewer.name || viewer.phone || t.site.account.member} />
       <SessionWatch />
     </div>

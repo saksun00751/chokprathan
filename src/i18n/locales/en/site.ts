@@ -81,6 +81,8 @@ export const site: typeof th = {
       "Numbers with a high total stake get a lower payout rate in steps, only for stakes placed after each step. Earlier stakes keep their rate, and you always see your real rate before you confirm.",
     cutsHow: "How it's calculated",
     allResults: "All results",
+    noResults: "No results yet",
+    noResultsAction: "See open lotteries",
     latestResults: "Latest results",
     guest: {
       title: "See the real payout rate before you confirm any number",
@@ -174,6 +176,7 @@ export const site: typeof th = {
       ruleOpen: "Check in once a day. Missing a day starts over.",
       day: "Day {n}",
       today: "Today",
+      reward: "+{n} pts",
       claimed: "Claimed",
       button: "Check in for {n} pts",
       done: "Checked in today. Come back tomorrow.",

@@ -24,9 +24,9 @@ export async function QuickMenu({ cashbackPct, affPct }: { cashbackPct: string; 
           <li key={item.href}>
             <Link
               href={item.href}
-              className="group flex h-full flex-col items-center rounded-card border border-line bg-surface px-2 pt-3 pb-3 text-center shadow-card transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-brand/40"
+              className="flex h-full flex-col items-center rounded-card border border-line bg-surface px-2 py-2.5 text-center shadow-card transition-colors hover:border-brand/40"
             >
-              <MenuArt art={item.art} className="size-14 transition-transform duration-200 group-hover:scale-105 sm:size-16" />
+              <MenuArt art={item.art} className="size-11 sm:size-12" />
               <span className="mt-1.5 text-sm font-semibold text-ink">{q.items[item.key].label}</span>
               <span className="text-xs text-ink-3">{fmt(q.items[item.key].sub, { cashback: cashbackPct, aff: affPct })}</span>
             </Link>
