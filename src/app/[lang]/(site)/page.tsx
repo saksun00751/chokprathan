@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Megaphone, Receipt, Trophy } from "lucide-react";
 import { Suspense } from "react";
+import { CheckinStrip } from "@/components/activities/checkin-card";
 import { CoinStack, Coin, CoinTilt } from "@/components/art/pieces";
 import { MenuArt } from "@/components/art/scenes";
 import { Guilloche } from "@/components/brand/guilloche";
@@ -14,6 +15,7 @@ import { ServerTimeSync } from "@/components/ui/clock";
 import { Flag } from "@/components/ui/flag";
 import { Card, Money, SectionTitle, Skeleton } from "@/components/ui/primitives";
 import { RateChip } from "@/components/ui/rate-chip";
+import { getHomeCheckin } from "@/server/data/activities";
 import { getHomeSlides } from "@/server/data/banners";
 import { getHomeData, getMemberSummary } from "@/server/data/home";
 import { getLatestResults } from "@/server/data/lobby";
@@ -27,6 +29,10 @@ export default async function HomePage() {
     <div className="flex flex-col gap-6 sm:gap-8">
       <Suspense fallback={<Skeleton className="h-[216px] rounded-card sm:h-[260px] lg:h-[300px]" />}>
         <HomeSlider />
+      </Suspense>
+      {/* No placeholder: most of the time there is no strip to show. */}
+      <Suspense fallback={null}>
+        <HomeCheckin />
       </Suspense>
       <Suspense fallback={<Skeleton className="h-40 rounded-card" />}>
         <HomeTop />
@@ -47,6 +53,11 @@ export default async function HomePage() {
 async function HomeQuick() {
   const site = await getSiteInfo();
   return <QuickMenu cashbackPct={site.cashbackPct} affPct={site.affPct} />;
+}
+
+async function HomeCheckin() {
+  const checkin = await getHomeCheckin();
+  return checkin && <CheckinStrip {...checkin} />;
 }
 
 async function HomeSlider() {

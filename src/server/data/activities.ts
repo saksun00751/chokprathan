@@ -120,3 +120,15 @@ export async function getActivitiesPage() {
     },
   };
 }
+
+/**
+ * The home page's check-in strip: the signed-in member's day and its points. Null when there is
+ * nothing to offer: switched off, signed out, or the database is not ready.
+ */
+export async function getHomeCheckin() {
+  await io();
+  const [viewer, { checkin }] = await Promise.all([getViewer(), getSetting("activities")]);
+  if (!checkin.enabled || viewer?.role !== "member") return null;
+  const me = await checkinState(viewer.id, checkin);
+  return me.ready ? { rewards: checkin.rewards, minDeposit: checkin.minDeposit, me } : null;
+}

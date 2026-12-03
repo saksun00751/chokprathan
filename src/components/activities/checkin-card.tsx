@@ -1,15 +1,29 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { ArrowRight, CalendarCheck, Check } from "lucide-react";
 import Link from "next/link";
 import { useTransition } from "react";
 import { formatBaht } from "@/core/rules/money";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { checkInAction } from "@/server/actions/activities";
 import type { CheckinState } from "@/server/services/checkin";
+
+/** Claim today's check-in and say how it went. */
+function useCheckIn() {
+  const toast = useToast();
+  const [pending, start] = useTransition();
+  const claim = () =>
+    start(async () => {
+      const r = await checkInAction();
+      if (r.ok) {
+        if (r.message) toast.success(r.message);
+      } else toast.error(r.error);
+    });
+  return { pending, claim };
+}
 
 /** The 7-day streak and today's check-in button. */
 export function CheckinCard({
@@ -26,19 +40,10 @@ export function CheckinCard({
 }) {
   const { t } = useI18n();
   const c = t.site.activities.checkin;
-  const toast = useToast();
-  const [pending, start] = useTransition();
+  const { pending, claim } = useCheckIn();
   const day = me?.day ?? 1;
   const claimedUpTo = me ? (me.claimed ? day : day - 1) : 0;
   const missing = me ? Math.max(0, minDeposit - me.deposited) : 0;
-
-  const claim = () =>
-    start(async () => {
-      const r = await checkInAction();
-      if (r.ok) {
-        if (r.message) toast.success(r.message);
-      } else toast.error(r.error);
-    });
 
   return (
     <div className="flex flex-col gap-4">
@@ -89,5 +94,44 @@ export function CheckinCard({
         </Button>
       )}
     </div>
+  );
+}
+
+/** One line for the home page: today's day of the streak, and the button or what is still missing. */
+export function CheckinStrip({ rewards, minDeposit, me }: { rewards: number[]; minDeposit: number; me: CheckinState }) {
+  const { t } = useI18n();
+  const c = t.site.activities.checkin;
+  const { pending, claim } = useCheckIn();
+  const missing = Math.max(0, minDeposit - me.deposited);
+
+  return (
+    <section aria-label={c.title} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-3.5 shadow-card">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand" aria-hidden="true">
+        <CalendarCheck className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <Link href="/activities" className="inline-flex items-center gap-1 text-sm font-semibold hover:text-brand">
+          {c.title} <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+        <p className="text-xs text-ink-3">
+          {fmt(c.day, { n: me.day })} · <span className="tnum">+{rewards[me.day - 1].toLocaleString("en-US")}</span>
+          {!me.claimed && missing > 0 && ` · ${fmt(c.need, { amount: formatBaht(missing, { decimals: "auto" }) })}`}
+        </p>
+      </div>
+      {me.claimed ? (
+        <p className="flex items-center gap-1 text-sm font-medium text-success">
+          <Check className="size-4" aria-hidden="true" />
+          {c.claimed}
+        </p>
+      ) : missing > 0 ? (
+        <ButtonLink href="/wallet/deposit" variant="secondary">
+          {t.site.account.deposit}
+        </ButtonLink>
+      ) : (
+        <Button loading={pending} onClick={claim}>
+          {fmt(c.button, { n: rewards[me.day - 1] })}
+        </Button>
+      )}
+    </section>
   );
 }
