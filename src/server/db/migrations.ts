@@ -949,6 +949,23 @@ export const MIGRATIONS: Migration[] = [
     // A file the back office keeps in its own folder; the site fetches it through the back office's API.
     statements: ["ALTER TABLE game_products ADD COLUMN IF NOT EXISTS icon VARCHAR(48) NULL"],
   },
+  {
+    version: 21,
+    name: "daily check-in",
+    statements: [
+      // One row per member per Bangkok day; the unique key is what stops a second claim.
+      `CREATE TABLE IF NOT EXISTS member_checkins (
+        id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        day_key CHAR(10) NOT NULL,
+        streak_day INT NOT NULL,
+        points INT NOT NULL,
+        created_at BIGINT NOT NULL,
+        UNIQUE KEY checkin_once (user_id, day_key),
+        KEY checkin_created (created_at)
+      ) ${T}`,
+    ],
+  },
 ];
 
 /** A MariaDB string literal (only for the fixed, trusted text above). */
@@ -969,6 +986,7 @@ export const APP_TABLES = [
   "wheel_spins",
   "blocklist",
   "point_moves",
+  "member_checkins",
   "member_points",
   "bank_account_moves",
   "bank_accounts",
