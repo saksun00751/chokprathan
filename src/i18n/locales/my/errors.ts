@@ -230,6 +230,11 @@ export const errors: typeof th = {
     checkinAlready: "ယနေ့ Check-in ပြီးပါပြီ",
     checkinDeposit: "ငွေသွင်းပမာဏ Check-in သတ်မှတ်ချက် မပြည့်သေးပါ",
     checkedIn: "Check-in ပြီးပါပြီ၊ {n} ပွိုင့်ရရှိသည်",
+    shopChanged: "ဤပက်ကေ့ချ် ပြောင်းသွားပါပြီ။ စာရင်းကို ပြန်ကြည့်ပါ",
+    shopDeposit: "ငွေသွင်းပမာဏ လဲလှယ်ရန် မပြည့်သေးပါ",
+    shopLimit: "ယနေ့ လဲလှယ်ခွင့်အကြိမ် ပြည့်ပါပြီ",
+    shopStock: "ဤပက်ကေ့ချ် ယနေ့အတွက် ကုန်ပါပြီ",
+    redeemed: "လဲလှယ်ပြီး ခရက်ဒစ် ฿{amount} ရရှိသည်",
   },
   games: {
     off: "ဂိမ်းများ မဖွင့်ရသေးပါ။",

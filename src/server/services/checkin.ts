@@ -3,6 +3,7 @@ import { dayKey } from "@/core/rules/time";
 import { checkinDay, checkinMissing, checkinSince, type CheckinSettings } from "@/domain/activities";
 import { q1, run, tx } from "@/server/db";
 import { isBlocked, memberIdentity } from "./blocklist";
+import { incomingSince } from "./incoming";
 import { movePoints } from "./points";
 import { getSetting } from "./settings";
 
@@ -39,16 +40,10 @@ async function read(userId: number, settings: CheckinSettings, now: number) {
     userId,
     today,
   );
-  // Approved deposits and credit added by staff; bonuses do not count. Not looked up when not asked for.
-  const money = settings.requireDeposit
-    ? await q1<{ s: number | null }>(
-        "SELECT SUM(amount) AS s FROM transactions WHERE user_id = ? AND created_at >= ? AND wallet = 'balance' AND type IN ('deposit','adjust') AND amount > 0",
-        userId,
-        checkinSince(now, settings.withinDays),
-      )
-    : undefined;
+  // Not looked up when not asked for.
+  const deposited = settings.requireDeposit ? await incomingSince(userId, checkinSince(now, settings.withinDays)) : 0;
   const streak = checkinDay(last ? { dayKey: last.day_key, streakDay: Number(last.streak_day) } : null, today);
-  return { today, ...streak, deposited: Number(money?.s ?? 0) };
+  return { today, ...streak, deposited };
 }
 
 export async function checkinState(userId: number, settings: CheckinSettings, now = Date.now()): Promise<CheckinState> {

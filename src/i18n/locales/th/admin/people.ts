@@ -94,6 +94,7 @@ export const people = {
       guess: "ทายเลข",
       guess_refund: "คืนแต้มทายเลข (งวดยกเลิก)",
       checkin: "เช็คอินรายวัน",
+      redeem: "แลกแต้ม",
     },
   },
   finance: {

@@ -230,6 +230,11 @@ export const errors: typeof th = {
     checkinAlready: "You already checked in today",
     checkinDeposit: "Your recent deposits are below the check-in minimum",
     checkedIn: "Checked in: +{n} pts",
+    shopChanged: "This package has changed. Please look at the list again.",
+    shopDeposit: "Your recent deposits are below the shop's minimum",
+    shopLimit: "You have reached today's redemption limit",
+    shopStock: "Today's supply of this package is gone",
+    redeemed: "Redeemed: ฿{amount} credit",
   },
   games: {
     off: "Games aren't available yet.",

@@ -2,12 +2,14 @@
 
 import { refresh } from "next/cache";
 import type { Dict } from "@/i18n/dictionaries";
+import { formatBaht } from "@/core/rules/money";
 import { fmt } from "@/i18n/format";
 import { errorsT } from "@/i18n/server";
 import type { ActionResult } from "@/lib/action";
 import { placeGuess, spinWheel, type PlayError } from "@/server/services/activities";
 import { checkIn, type CheckinError } from "@/server/services/checkin";
 import { limitLocal } from "@/server/services/ratelimit";
+import { redeem, type RedeemError, type RedeemRequest } from "@/server/services/shop";
 import { getViewer } from "@/server/session";
 
 async function member() {
@@ -77,4 +79,35 @@ export async function checkInAction(): Promise<ActionResult> {
   }
   refresh();
   return { ok: true, message: fmt(e.activities.checkedIn, { n: r.earned }) };
+}
+
+/** Exchange points for a package's credit. Refreshes either way, so a refused screen shows why. */
+export async function redeemAction(input: RedeemRequest): Promise<ActionResult> {
+  const e = await errorsT();
+  const viewer = await member();
+  if (!viewer) return { ok: false, error: e.generic.memberOnly };
+  if (!limitLocal(`redeem:${viewer.id}`, 5, 10_000).ok) return { ok: false, error: e.generic.tooFast };
+  const r = await redeem(viewer.id, {
+    itemId: String(input?.itemId ?? ""),
+    points: Number(input?.points),
+    credit: Number(input?.credit),
+    requestId: String(input?.requestId ?? ""),
+  });
+  refresh();
+  if (!r.ok) {
+    const m: Record<RedeemError, string> = {
+      off: e.activities.off,
+      blocked: e.auth.accountBlocked,
+      changed: e.activities.shopChanged,
+      request: e.generic.tooFast,
+      notReady: e.activities.notReady,
+      deposit: e.activities.shopDeposit,
+      limit: e.activities.shopLimit,
+      stock: e.activities.shopStock,
+      budget: e.activities.budget,
+      points: e.activities.points,
+    };
+    return { ok: false, error: m[r.error] };
+  }
+  return { ok: true, message: fmt(e.activities.redeemed, { amount: formatBaht(r.credit) }) };
 }

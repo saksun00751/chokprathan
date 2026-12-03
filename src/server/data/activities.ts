@@ -1,10 +1,12 @@
 import "server-only";
 import { io } from "next/cache";
 import { dayKey, dayStartMs } from "@/core/rules/time";
+import { redeemBlock, type ShopSettings } from "@/domain/activities";
 import { lottoShort, roundName } from "@/i18n/labels";
 import { getI18n } from "@/i18n/rsc";
 import { q, q1, tolerateMissingTable } from "@/server/db";
 import { checkinState } from "@/server/services/checkin";
+import { shopState } from "@/server/services/shop";
 import { listLottos } from "@/server/services/lottos";
 import { getSetting } from "@/server/services/settings";
 import { getViewer } from "@/server/session";
@@ -103,7 +105,10 @@ export async function getActivitiesPage() {
 
   const checkinMine = settings.checkin.enabled && viewer && viewer.role === "member" ? await checkinState(viewer.id, settings.checkin, now) : null;
 
+  const shop = settings.shop.enabled ? await getShop(viewer?.role === "member" ? viewer.id : null, settings.shop, now) : null;
+
   return {
+    shop,
     signedIn: !!me,
     me,
     pointRule: rule,
@@ -132,3 +137,30 @@ export async function getHomeCheckin() {
   const me = await checkinState(viewer.id, checkin);
   return me.ready ? { rewards: checkin.rewards, requireDeposit: checkin.requireDeposit, minDeposit: checkin.minDeposit, me } : null;
 }
+
+/** The shop as one visitor sees it: each package with why it cannot be redeemed, if it cannot. */
+async function getShop(userId: number | null, shop: ShopSettings, now: number) {
+  const state = await shopState(userId, shop, now);
+  const me = state?.me ?? null;
+  return {
+    ready: state !== null,
+    signedIn: userId !== null,
+    turnoverX: shop.turnoverX,
+    points: me?.points ?? 0,
+    left: me && shop.perMemberDaily > 0 ? Math.max(0, shop.perMemberDaily - me.mineToday) : null,
+    history: me?.history ?? [],
+    items: shop.items
+      .filter((i) => i.active)
+      .map((i) => ({
+        id: i.id,
+        points: i.points,
+        credit: i.credit,
+        block:
+          state && me
+            ? redeemBlock(shop, i, { ...me, soldToday: state.day.sold[i.id] ?? 0, paidToday: state.day.paidToday })
+            : null,
+      })),
+  };
+}
+
+export type ShopView = Awaited<ReturnType<typeof getShop>>;

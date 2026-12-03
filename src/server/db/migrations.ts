@@ -966,6 +966,32 @@ export const MIGRATIONS: Migration[] = [
       ) ${T}`,
     ],
   },
+  {
+    version: 22,
+    name: "point shop",
+    statements: [
+      // One row per Bangkok day. Every redemption locks it first, so the day's budget and stock hold.
+      `CREATE TABLE IF NOT EXISTS shop_days (
+        day_key CHAR(10) NOT NULL PRIMARY KEY
+      ) ${T}`,
+      // Points exchanged for credit. The request id makes a repeated send harmless.
+      `CREATE TABLE IF NOT EXISTS member_redemptions (
+        id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        request_id VARCHAR(40) NOT NULL,
+        item_id VARCHAR(16) NOT NULL,
+        day_key CHAR(10) NOT NULL,
+        points INT NOT NULL,
+        credit BIGINT NOT NULL,
+        turnover_x INT NOT NULL,
+        created_at BIGINT NOT NULL,
+        UNIQUE KEY redemption_once (user_id, request_id),
+        KEY redemption_day (day_key, item_id),
+        KEY redemption_user (user_id, day_key),
+        KEY redemption_created (created_at)
+      ) ${T}`,
+    ],
+  },
 ];
 
 /** A MariaDB string literal (only for the fixed, trusted text above). */
@@ -986,6 +1012,8 @@ export const APP_TABLES = [
   "wheel_spins",
   "blocklist",
   "point_moves",
+  "member_redemptions",
+  "shop_days",
   "member_checkins",
   "member_points",
   "bank_account_moves",

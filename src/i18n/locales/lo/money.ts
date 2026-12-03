@@ -36,6 +36,7 @@ export const money: typeof th = {
       guess: "ທາຍເລກ",
       guess_refund: "ຄືນແຕ້ມທາຍເລກ (ງວດຍົກເລີກ)",
       checkin: "ເຊັກອິນປະຈຳວັນ",
+      redeem: "ແລກແຕ້ມ",
     },
   },
   games: {
