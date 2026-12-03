@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useTransition } from "react";
 import { formatBaht } from "@/core/rules/money";
 import { checkinMissing } from "@/domain/activities";
+import { Coin, CoinStack } from "@/components/art/pieces";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
+import { cn } from "@/lib/cn";
 import { checkInAction } from "@/server/actions/activities";
 import type { CheckinState } from "@/server/services/checkin";
 
@@ -24,6 +26,48 @@ function useCheckIn() {
       } else toast.error(r.error);
     });
   return { pending, claim };
+}
+
+/** One card for each day of the streak: claimed ones ticked, today's ringed, the last one spanning the short row on phones. */
+function DayCards({ rewards, claimedUpTo, today }: { rewards: number[]; claimedUpTo: number; today: number | null }) {
+  const { t } = useI18n();
+  const c = t.site.activities.checkin;
+  return (
+    <ol className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+      {rewards.map((points, i) => {
+        const n = i + 1;
+        const done = n <= claimedUpTo;
+        const current = n === today;
+        const last = n === rewards.length;
+        return (
+          <li
+            key={n}
+            aria-current={current ? "date" : undefined}
+            className={cn(
+              "flex min-w-0 flex-col items-center gap-1 rounded-control border px-1 py-2.5 text-center",
+              current ? "border-brand bg-brand-soft ring-1 ring-brand" : done ? "border-transparent bg-success-soft" : "border-line bg-panel",
+              last && "col-span-2 sm:col-span-1",
+            )}
+          >
+            <span className={cn("text-xs", current ? "font-semibold text-brand-soft-ink" : "text-ink-3")}>{current ? c.today : fmt(c.day, { n })}</span>
+            <span className="grid h-9 place-items-center" aria-hidden="true">
+              {done ? (
+                <span className="grid size-8 place-items-center rounded-full bg-success text-white">
+                  <Check className="size-5" />
+                </span>
+              ) : last ? (
+                <CoinStack className="h-9" count={3} />
+              ) : (
+                <Coin className={cn("size-8", !current && "opacity-55")} />
+              )}
+            </span>
+            <span className="tnum text-sm font-semibold">{fmt(c.reward, { n: points.toLocaleString("en-US") })}</span>
+            {done && <span className="sr-only">{c.claimed}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 /** The 7-day streak and today's check-in button. */
@@ -51,31 +95,7 @@ export function CheckinCard({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-ink-2">{requireDeposit ? fmt(c.rule, { amount: formatBaht(minDeposit, { decimals: "auto" }), days: withinDays }) : c.ruleOpen}</p>
-      <ol className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-        {rewards.map((points, i) => {
-          const n = i + 1;
-          const done = n <= claimedUpTo;
-          const current = !!me && n === day;
-          return (
-            <li
-              key={n}
-              aria-current={current ? "date" : undefined}
-              className={`flex flex-col items-center gap-0.5 rounded-control border px-1 py-2 text-center ${
-                current ? "border-brand bg-brand-soft" : "border-line bg-panel"
-              }`}
-            >
-              <span className="text-xs text-ink-3">{current ? c.today : fmt(c.day, { n })}</span>
-              <span className="tnum text-lg font-semibold">+{points.toLocaleString("en-US")}</span>
-              {done && (
-                <span className="flex items-center gap-0.5 text-xs text-success">
-                  <Check className="size-3.5" aria-hidden="true" />
-                  {c.claimed}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      <DayCards rewards={rewards} claimedUpTo={claimedUpTo} today={me ? day : null} />
       {!me ? (
         <Link href="/login?next=/activities" className="font-semibold text-brand hover:underline">
           {c.signIn}
@@ -100,7 +120,7 @@ export function CheckinCard({
   );
 }
 
-/** One line for the home page: today's day of the streak, and the button or what is still missing. */
+/** The home page's check-in: the whole streak, and today's button or what is still missing. */
 export function CheckinStrip({ rewards, requireDeposit, minDeposit, me }: { rewards: number[]; requireDeposit: boolean; minDeposit: number; me: CheckinState }) {
   const { t } = useI18n();
   const c = t.site.activities.checkin;
@@ -108,30 +128,28 @@ export function CheckinStrip({ rewards, requireDeposit, minDeposit, me }: { rewa
   const missing = checkinMissing({ requireDeposit, minDeposit }, me.deposited);
 
   return (
-    <section aria-label={c.title} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-3.5 shadow-card">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand" aria-hidden="true">
-        <CalendarCheck className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <Link href="/activities" className="inline-flex items-center gap-1 text-sm font-semibold hover:text-brand">
-          {c.title} <ArrowRight className="size-4" aria-hidden="true" />
+    <section aria-label={c.title} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <CalendarCheck className="size-5 text-brand" aria-hidden="true" />
+          {c.title}
+        </h2>
+        <Link href="/activities" className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+          {t.site.home.seeAll} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
-        <p className="text-xs text-ink-3">
-          {fmt(c.day, { n: me.day })} · <span className="tnum">{fmt(c.reward, { n: rewards[me.day - 1].toLocaleString("en-US") })}</span>
-          {!me.claimed && missing > 0 && ` · ${fmt(c.need, { amount: formatBaht(missing, { decimals: "auto" }) })}`}
-        </p>
       </div>
+      <DayCards rewards={rewards} claimedUpTo={me.claimed ? me.day : me.day - 1} today={me.day} />
       {me.claimed ? (
-        <p className="flex items-center gap-1 text-sm font-medium text-success">
-          <Check className="size-4" aria-hidden="true" />
-          {c.claimed}
-        </p>
+        <p className="text-sm font-medium text-success">{c.done}</p>
       ) : missing > 0 ? (
-        <ButtonLink href="/wallet/deposit" variant="secondary">
-          {t.site.account.deposit}
-        </ButtonLink>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-2">{fmt(c.need, { amount: formatBaht(missing, { decimals: "auto" }) })}</p>
+          <ButtonLink href="/wallet/deposit" variant="secondary">
+            {t.site.account.deposit}
+          </ButtonLink>
+        </div>
       ) : (
-        <Button loading={pending} onClick={claim}>
+        <Button size="lg" loading={pending} onClick={claim} className="sm:self-center sm:px-10">
           {fmt(c.button, { n: rewards[me.day - 1] })}
         </Button>
       )}
