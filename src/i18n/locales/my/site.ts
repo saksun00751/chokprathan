@@ -1,6 +1,17 @@
 import type { site as th } from "../th/site";
 
 export const site: typeof th = {
+  openBrowser: {
+    title: "Chrome သို့မဟုတ် Safari တွင် ဖွင့်ပါ",
+    why: "ဝက်ဘ်ဆိုက်ကို အခြားအက်ပ်အတွင်း ဖွင့်ထားသည်။ အကောင့်မှ လွယ်လွယ် ထွက်သွားနိုင်ပြီး ဂိမ်းအချို့ ဖွင့်မရနိုင်ပါ",
+    stepMenu: "မျက်နှာပြင်ထောင့်ရှိ ⋯ သို့မဟုတ် ⋮ မီနူးကို နှိပ်ပါ",
+    stepChoose: "“ဘရောက်ဇာတွင် ဖွင့်ရန်” သို့မဟုတ် “Safari / Chrome တွင် ဖွင့်ရန်” ကို ရွေးပါ",
+    stepCopy: "ထိုမီနူး မရှိလျှင် လင့်ခ်ကို ကူးပြီး Safari သို့မဟုတ် Chrome တွင် ကူးထည့်ပါ",
+    openChrome: "Chrome တွင် ဖွင့်ရန်",
+    openBrowser: "ဘရောက်ဇာတွင် ဖွင့်ရန်",
+    copyLink: "လင့်ခ်ကူးရန်",
+    stay: "ဤအက်ပ်တွင် ဆက်သုံးမည်",
+  },
   nav: {
     mainLabel: "ပင်မမီနူး",
     quickLabel: "အမြန်မီနူး",
@@ -172,6 +183,8 @@ export const site: typeof th = {
     noGames: "ဂိမ်း မတွေ့ပါ",
     play: "ကစားရန်",
     signInToPlay: "ကစားရန် ဝင်ရောက်ပါ",
+    openingGame: "ဂိမ်းဖွင့်နေသည်…",
+    openFailed: "ဂိမ်းဖွင့်၍ မရပါ။ ထပ်မံကြိုးစားပါ",
     searchProvider: "ဂိမ်းကုမ္ပဏီရှာရန်",
     noProviders: "ဂိမ်းကုမ္ပဏီ မတွေ့ပါ",
     viewAll: "အားလုံးကြည့်ရန်",

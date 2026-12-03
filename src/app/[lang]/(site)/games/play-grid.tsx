@@ -3,16 +3,17 @@
 import { LoaderCircle, Play, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
+import { reserveTab } from "@/lib/new-tab";
 import { launchGameAction } from "@/server/actions/games";
 import type { LobbyGame } from "@/server/data/games";
 
 /**
- * One provider's games. Tapping a game asks the server for a game URL (the aggregator signs the
- * member in) and goes there; the game comes back to /games when the member leaves it.
+ * One provider's games. Tapping a game opens a new tab and sends it to a game URL from the server
+ * (the aggregator signs the member in); this page stays, and refreshes when the member returns.
  */
 export function PlayGrid({ productId, games, signedIn }: { productId: string; games: LobbyGame[]; signedIn: boolean }) {
   const { t } = useI18n();
@@ -21,6 +22,15 @@ export function PlayGrid({ productId, games, signedIn }: { productId: string; ga
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [opening, setOpening] = useState<string | null>(null);
+  const played = useRef(false);
+  // The balance changed in the other tab: read it again on the way back.
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState === "visible" && played.current) router.refresh();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [router]);
   const list = query.trim() ? games.filter((x) => x.name.toLowerCase().includes(query.trim().toLowerCase())) : games;
 
   const play = async (code: string) => {
@@ -30,15 +40,21 @@ export function PlayGrid({ productId, games, signedIn }: { productId: string; ga
       return;
     }
     setOpening(code);
-    const mobile = window.matchMedia("(max-width: 768px)").matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-    const r = await launchGameAction(productId, code, mobile);
-    if (r.ok) {
-      // The game lives on the aggregator's domain: a full page load, not a client-side route.
-      window.location.assign(r.data.url);
-      return;
+    const tab = reserveTab(window, g.openingGame);
+    try {
+      const mobile = window.matchMedia("(max-width: 768px)").matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      const r = await launchGameAction(productId, code, mobile);
+      if (r.ok) {
+        played.current = tab.go(r.data.url) || played.current;
+      } else {
+        tab.cancel();
+        toast.error(r.error);
+      }
+    } catch {
+      tab.cancel();
+      toast.error(g.openFailed);
     }
     setOpening(null);
-    toast.error(r.error);
   };
 
   return (

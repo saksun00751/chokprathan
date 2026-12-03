@@ -1,6 +1,17 @@
 import type { site as th } from "../th/site";
 
 export const site: typeof th = {
+  openBrowser: {
+    title: "ເປີດໃນ Chrome ຫຼື Safari",
+    why: "ທ່ານກຳລັງເປີດເວັບພາຍໃນແອັບອື່ນ ອາດອອກຈາກລະບົບງ່າຍ ແລະ ບາງເກມອາດເປີດບໍ່ໄດ້",
+    stepMenu: "ກົດປຸ່ມເມນູ ⋯ ຫຼື ⋮ ທີ່ມຸມຈໍ",
+    stepChoose: "ເລືອກ “ເປີດໃນບຣາວເຊີ” ຫຼື “ເປີດໃນ Safari / Chrome”",
+    stepCopy: "ຖ້າບໍ່ມີເມນູນັ້ນ ໃຫ້ສຳເນົາລິ້ງໄປວາງໃນ Safari ຫຼື Chrome",
+    openChrome: "ເປີດໃນ Chrome",
+    openBrowser: "ເປີດໃນບຣາວເຊີ",
+    copyLink: "ສຳເນົາລິ້ງ",
+    stay: "ໃຊ້ຕໍ່ໃນແອັບນີ້",
+  },
   nav: {
     mainLabel: "ເມນູຫຼັກ",
     quickLabel: "ເມນູດ່ວນ",
@@ -170,6 +181,8 @@ export const site: typeof th = {
     noGames: "ບໍ່ພົບເກມ",
     play: "ຫຼິ້ນ",
     signInToPlay: "ເຂົ້າສູ່ລະບົບເພື່ອຫຼິ້ນເກມ",
+    openingGame: "ກຳລັງເປີດເກມ…",
+    openFailed: "ເປີດເກມບໍ່ສຳເລັດ ລອງໃໝ່ອີກຄັ້ງ",
     searchProvider: "ຄົ້ນຫາຄ່າຍ",
     noProviders: "ບໍ່ພົບຄ່າຍ",
     viewAll: "ເບິ່ງທັງໝົດ",

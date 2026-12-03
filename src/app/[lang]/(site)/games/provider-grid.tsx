@@ -12,7 +12,7 @@ import type { LobbyProduct } from "@/server/data/games";
 const ICON: Record<GameGroup, typeof Gamepad2> = { slot: Gamepad2, casino: Dices, sport: Volleyball, other: Trophy };
 const HUE: Record<GameGroup, number> = { slot: 282, casino: 22, sport: 150, other: 250 };
 
-/** The lobby's providers: sections by group on the "all" view, one grid for a group or a search. */
+/** The lobby's providers, icon over name: sections by group on the "all" view, one grid for a group or a search. */
 export function ProviderGrid({ products, group }: { products: LobbyProduct[]; group: GameGroup | null }) {
   const { t } = useI18n();
   const g = t.site.games;
@@ -51,37 +51,34 @@ export function ProviderGrid({ products, group }: { products: LobbyProduct[]; gr
                 </Link>
               )}
             </div>
-            <Cards items={s.items} />
+            <Tiles items={s.items} />
           </section>
         ))
       ) : (
-        <Cards items={byPopularity(found)} />
+        <Tiles items={byPopularity(found)} />
       )}
     </div>
   );
 }
 
-function Cards({ items }: { items: LobbyProduct[] }) {
+function Tiles({ items }: { items: LobbyProduct[] }) {
   const g = useI18n().t.site.games;
   return (
-    // Four columns at most: a section's eight cards then always fill whole rows.
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    // Four across on phones, six on wider screens: a section's twelve providers fill whole rows in both.
+    <ul className="grid grid-cols-4 gap-x-2 gap-y-4 md:grid-cols-6 md:gap-x-3">
       {items.map((p) => {
         const Icon = ICON[p.group];
         return (
-          <li key={p.id}>
-            <Link
-              href={`/games?group=${p.group}&product=${encodeURIComponent(p.id)}`}
-              className="group flex h-full flex-col overflow-hidden rounded-card text-white shadow-card"
-              style={{ background: `linear-gradient(140deg, oklch(0.38 0.13 ${HUE[p.group]}), oklch(0.26 0.1 ${HUE[p.group] + 20}))` }}
-            >
-              <span className="flex h-24 items-center justify-center p-3 sm:h-28">
+          <li key={p.id} className="min-w-0">
+            <Link href={`/games?group=${p.group}&product=${encodeURIComponent(p.id)}`} className="group flex flex-col items-center gap-1.5 text-center">
+              <span
+                className="flex aspect-square w-full max-w-36 items-center justify-center overflow-hidden rounded-[22%] text-white shadow-card transition-transform group-hover:-translate-y-1"
+                style={{ background: `linear-gradient(140deg, oklch(0.38 0.13 ${HUE[p.group]}), oklch(0.26 0.1 ${HUE[p.group] + 20}))` }}
+              >
                 <Picture icon={p.icon} logo={p.logo} Fallback={Icon} />
               </span>
-              <span className="flex flex-1 flex-col bg-black/30 px-3 py-2">
-                <span className="text-sm leading-tight font-semibold">{p.name}</span>
-                <span className="text-xs text-white/80">{fmt(g.gamesCount, { n: p.games })}</span>
-              </span>
+              <span className="line-clamp-3 text-[13px] leading-tight font-bold break-words md:text-[15px]">{p.name}</span>
+              <span className="sr-only">{fmt(g.gamesCount, { n: p.games })}</span>
             </Link>
           </li>
         );
@@ -91,14 +88,14 @@ function Cards({ items }: { items: LobbyProduct[] }) {
 }
 
 /**
- * The provider's icon (a rounded square), else its logo, else the group's symbol. A picture that
- * fails to load (icons come from the back office) steps down to the next. Uploaded there; the name
- * below the picture already says which provider it is.
+ * The provider's icon (it fills the square), else its logo, else the group's symbol. A picture that
+ * fails to load (some icons come from the back office) steps down to the next. Uploaded there; the
+ * name below the picture already says which provider it is.
  */
 function Picture({ icon, logo, Fallback }: { icon: string | null; logo: string | null; Fallback: typeof Gamepad2 }) {
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
   const name = [icon, logo].find((n): n is string => !!n && !failed.has(n));
-  if (!name) return <Fallback className="size-10 text-white/70 transition-transform group-hover:scale-105" aria-hidden="true" />;
+  if (!name) return <Fallback className="size-2/5 text-white/70" aria-hidden="true" />;
   const drop = () => setFailed((prev) => (prev.has(name) ? prev : new Set(prev).add(name)));
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -112,7 +109,7 @@ function Picture({ icon, logo, Fallback }: { icon: string | null; logo: string |
       ref={(el) => {
         if (el?.complete && el.naturalWidth === 0) drop();
       }}
-      className={`min-h-0 object-contain transition-transform group-hover:scale-105 ${name === icon ? "aspect-square h-full rounded-2xl" : "size-full"}`}
+      className={`size-full min-h-0 ${name === icon ? "object-cover" : "object-contain p-2"}`}
     />
   );
 }

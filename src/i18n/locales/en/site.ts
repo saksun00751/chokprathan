@@ -1,6 +1,17 @@
 import type { site as th } from "../th/site";
 
 export const site: typeof th = {
+  openBrowser: {
+    title: "Open in Chrome or Safari",
+    why: "You're viewing the site inside another app. You may be signed out easily, and some games may not open.",
+    stepMenu: "Tap the ⋯ or ⋮ menu in a corner of the screen",
+    stepChoose: "Choose “Open in browser” or “Open in Safari / Chrome”",
+    stepCopy: "No such menu? Copy the link and paste it into Safari or Chrome",
+    openChrome: "Open in Chrome",
+    openBrowser: "Open in browser",
+    copyLink: "Copy link",
+    stay: "Stay in this app",
+  },
   nav: {
     mainLabel: "Main menu",
     quickLabel: "Quick menu",
@@ -170,6 +181,8 @@ export const site: typeof th = {
     noGames: "No games found",
     play: "Play",
     signInToPlay: "Sign in to play",
+    openingGame: "Opening the game…",
+    openFailed: "The game couldn't be opened. Try again.",
     searchProvider: "Search providers",
     noProviders: "No providers found",
     viewAll: "View all",

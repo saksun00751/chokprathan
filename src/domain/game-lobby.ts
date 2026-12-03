@@ -9,7 +9,7 @@ export interface Provider {
 }
 
 /** Providers each section of the "all" view shows before its "view all" link. */
-export const SECTION_SIZE = 8;
+export const SECTION_SIZE = 12;
 
 /** Most games first. The sort is stable: ties keep the order the back office gave. */
 export const byPopularity = <P extends Provider>(list: readonly P[]): P[] => [...list].sort((a, b) => b.games - a.games);

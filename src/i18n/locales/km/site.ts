@@ -1,6 +1,17 @@
 import type { site as th } from "../th/site";
 
 export const site: typeof th = {
+  openBrowser: {
+    title: "បើកក្នុង Chrome ឬ Safari",
+    why: "អ្នកកំពុងបើកគេហទំព័រនៅក្នុងកម្មវិធីផ្សេង អាចចាកចេញពីគណនីដោយងាយ ហើយហ្គេមខ្លះអាចបើកមិនបាន",
+    stepMenu: "ចុចប៊ូតុងម៉ឺនុយ ⋯ ឬ ⋮ នៅជ្រុងអេក្រង់",
+    stepChoose: "ជ្រើស “បើកក្នុងកម្មវិធីរុករក” ឬ “បើកក្នុង Safari / Chrome”",
+    stepCopy: "បើគ្មានម៉ឺនុយនោះ សូមចម្លងតំណទៅបិទភ្ជាប់ក្នុង Safari ឬ Chrome",
+    openChrome: "បើកក្នុង Chrome",
+    openBrowser: "បើកក្នុងកម្មវិធីរុករក",
+    copyLink: "ចម្លងតំណ",
+    stay: "បន្តប្រើក្នុងកម្មវិធីនេះ",
+  },
   nav: {
     mainLabel: "ម៉ឺនុយមេ",
     quickLabel: "ម៉ឺនុយរហ័ស",
@@ -170,6 +181,8 @@ export const site: typeof th = {
     noGames: "រកមិនឃើញហ្គេម",
     play: "លេង",
     signInToPlay: "ចូលគណនីដើម្បីលេងហ្គេម",
+    openingGame: "កំពុងបើកហ្គេម…",
+    openFailed: "មិនអាចបើកហ្គេមបានទេ សូមព្យាយាមម្តងទៀត",
     searchProvider: "ស្វែងរកអ្នកផ្តល់",
     noProviders: "រកមិនឃើញអ្នកផ្តល់",
     viewAll: "មើលទាំងអស់",

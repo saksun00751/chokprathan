@@ -1,5 +1,16 @@
 /** Member-site shell, home, lobby, and game lobby. Sent to the browser, so keep it to what client code needs. */
 export const site = {
+  openBrowser: {
+    title: "เปิดใน Chrome หรือ Safari",
+    why: "คุณกำลังเปิดเว็บภายในแอปอื่น การเข้าสู่ระบบอาจหลุดง่าย และบางเกมอาจเปิดไม่ได้",
+    stepMenu: "กดปุ่มเมนู ⋯ หรือ ⋮ ที่มุมจอ",
+    stepChoose: "เลือก “เปิดในเบราว์เซอร์” หรือ “เปิดใน Safari / Chrome”",
+    stepCopy: "ถ้าไม่มีเมนูนั้น ให้คัดลอกลิงก์ไปวางใน Safari หรือ Chrome",
+    openChrome: "เปิดใน Chrome",
+    openBrowser: "เปิดในเบราว์เซอร์",
+    copyLink: "คัดลอกลิงก์",
+    stay: "ใช้ต่อในแอปนี้",
+  },
   nav: {
     mainLabel: "เมนูหลัก",
     quickLabel: "เมนูด่วน",
@@ -169,6 +180,8 @@ export const site = {
     noGames: "ไม่พบเกม",
     play: "เล่น",
     signInToPlay: "เข้าสู่ระบบเพื่อเล่นเกม",
+    openingGame: "กำลังเปิดเกม…",
+    openFailed: "เปิดเกมไม่สำเร็จ ลองใหม่อีกครั้ง",
     searchProvider: "ค้นหาค่าย",
     noProviders: "ไม่พบค่าย",
     viewAll: "ดูทั้งหมด",

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { lang as rootLang } from "next/root-params";
 import { BRAND } from "@/config/brand";
 import { ArtDefs } from "@/components/art/defs";
+import { OpenInBrowser } from "@/components/shell/open-in-browser";
 import { ToastProvider } from "@/components/ui/toast";
 import { applyBranding } from "@/domain/branding";
 import { I18nProvider } from "@/i18n/client";
@@ -73,7 +74,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body className="bg-canvas text-ink">
         <ArtDefs />
         <I18nProvider lang={lang} t={clientDict}>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            {children}
+            <OpenInBrowser />
+          </ToastProvider>
         </I18nProvider>
       </body>
     </html>
