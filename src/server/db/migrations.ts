@@ -992,6 +992,43 @@ export const MIGRATIONS: Migration[] = [
       ) ${T}`,
     ],
   },
+  {
+    version: 23,
+    name: "lotto result api",
+    statements: [
+      // Which result-API entry a lottery reads. Staff save it by hand; unlinking is enabled = 0.
+      `CREATE TABLE IF NOT EXISTS lotto_api_links (
+        lotto_id INT NOT NULL PRIMARY KEY,
+        slug VARCHAR(64) NOT NULL,
+        day_offset TINYINT NOT NULL DEFAULT 0,
+        enabled TINYINT NOT NULL DEFAULT 1,
+        updated_by INT NULL,
+        updated_at BIGINT NOT NULL,
+        CONSTRAINT lotto_api_links_lotto_fk FOREIGN KEY (lotto_id) REFERENCES lottos (id) ON DELETE CASCADE
+      ) ${T}`,
+      // What the API said for a round. Not the round's result: staff confirm that.
+      `CREATE TABLE IF NOT EXISTS lotto_api_results (
+        round_id INT NOT NULL PRIMARY KEY,
+        slug VARCHAR(64) NOT NULL,
+        api_date CHAR(10) NOT NULL,
+        number VARCHAR(16) NULL,
+        under_digits VARCHAR(8) NULL,
+        canceled TINYINT NOT NULL DEFAULT 0,
+        raw TEXT NOT NULL,
+        fetched_at BIGINT NOT NULL,
+        changed_at BIGINT NULL,
+        latest_raw TEXT NULL,
+        KEY lotto_api_results_date (api_date),
+        CONSTRAINT lotto_api_results_round_fk FOREIGN KEY (round_id) REFERENCES rounds (id) ON DELETE CASCADE
+      ) ${T}`,
+      `CREATE TABLE IF NOT EXISTS lotto_api_sync (
+        id TINYINT NOT NULL PRIMARY KEY,
+        last_try_at BIGINT NULL,
+        last_ok_at BIGINT NULL,
+        last_error VARCHAR(255) NULL
+      ) ${T}`,
+    ],
+  },
 ];
 
 /** A MariaDB string literal (only for the fixed, trusted text above). */
@@ -1040,6 +1077,9 @@ export const APP_TABLES = [
   "correction_members",
   "member_debts",
   "settlement_runs",
+  "lotto_api_results",
+  "lotto_api_links",
+  "lotto_api_sync",
   "round_results",
   "round_configs",
   "lotto_rate_overrides",
