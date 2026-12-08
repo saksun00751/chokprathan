@@ -11,7 +11,7 @@ import { getSiteInfo } from "@/server/data/site";
 
 export const generateMetadata = () => pageMeta("rules");
 
-const BET_ORDER: BetTypeCode[] = ["top4", "top3", "tod3", "front3", "bottom3", "top2", "bottom2", "runTop", "runBottom"];
+const BET_ORDER: BetTypeCode[] = ["top4", "top3", "tod3", "top2", "bottom2", "runTop", "runBottom"];
 
 export default async function RulesPage() {
   const { t } = await getI18n();

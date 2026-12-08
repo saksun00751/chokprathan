@@ -198,7 +198,7 @@ export async function seedDemo({ now = Date.now(), days = 4, log = (line: string
   const betRounds = new Set<number>();
 
   const randomLines = (format: ResultFormat, count: number, stakes: number[]): SlipLine[] => {
-    const allowed = betTypesFor(format).filter((c) => c !== "front3" && c !== "bottom3");
+    const allowed = betTypesFor(format);
     return Array.from({ length: count }, () => {
       const betType = pick(allowed.includes("top2") ? (["top2", "top2", "bottom2", "bottom2", "top3", "tod3", "runTop"] as BetTypeCode[]) : allowed);
       return { betType, number: digits(BET_TYPES[betType].digits), stake: pick(stakes) };

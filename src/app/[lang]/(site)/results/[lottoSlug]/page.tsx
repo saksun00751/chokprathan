@@ -24,6 +24,8 @@ async function HistoryBody({ params }: Pick<PageProps<"/[lang]/results/[lottoSlu
   if (!data) notFound();
   const { lotto, rounds } = data;
   const gov = lotto.format === "thai_gov";
+  // Only older government rounds have the front and back threes.
+  const threes = gov && rounds.some((r) => r.result.front3 || r.result.back3);
   const laos = lotto.format === "laos4";
 
   return (
@@ -50,8 +52,8 @@ async function HistoryBody({ params }: Pick<PageProps<"/[lang]/results/[lottoSlu
                 <th className="px-4 py-2.5 font-medium">{r_.draw}</th>
                 <th className="px-4 py-2.5 font-medium">{r_.closes}</th>
                 {gov && <th className="px-4 py-2.5 text-right font-medium">{res.first6}</th>}
-                {gov && <th className="px-4 py-2.5 text-right font-medium">{res.front3}</th>}
-                {gov && <th className="px-4 py-2.5 text-right font-medium">{res.back3}</th>}
+                {threes && <th className="px-4 py-2.5 text-right font-medium">{res.front3}</th>}
+                {threes && <th className="px-4 py-2.5 text-right font-medium">{res.back3}</th>}
                 {laos && <th className="px-4 py-2.5 text-right font-medium">{res.top4}</th>}
                 {!gov && <th className="px-4 py-2.5 text-right font-medium">{res.top3}</th>}
                 <th className="px-4 py-2.5 text-right font-medium">{res.bottom2}</th>
@@ -63,8 +65,8 @@ async function HistoryBody({ params }: Pick<PageProps<"/[lang]/results/[lottoSlu
                   <td className="px-4 py-2.5 font-medium whitespace-nowrap">{r.label}</td>
                   <td className="tnum px-4 py-2.5 whitespace-nowrap text-ink-2">{formatDateTime(r.closesAt, lang)}</td>
                   {gov && <td className="tnum px-4 py-2.5 text-right font-semibold tracking-[0.08em] text-brand">{r.result.first6}</td>}
-                  {gov && <td className="tnum px-4 py-2.5 text-right tracking-[0.06em]">{r.result.front3?.join(" ")}</td>}
-                  {gov && <td className="tnum px-4 py-2.5 text-right tracking-[0.06em]">{r.result.back3?.join(" ")}</td>}
+                  {threes && <td className="tnum px-4 py-2.5 text-right tracking-[0.06em]">{r.result.front3?.join(" ")}</td>}
+                  {threes && <td className="tnum px-4 py-2.5 text-right tracking-[0.06em]">{r.result.back3?.join(" ")}</td>}
                   {laos && <td className="tnum px-4 py-2.5 text-right font-semibold tracking-[0.08em] text-brand">{r.result.top4}</td>}
                   {!gov && <td className={`tnum px-4 py-2.5 text-right font-semibold tracking-[0.08em] ${laos ? "" : "text-brand"}`}>{r.result.top3}</td>}
                   <td className="tnum px-4 py-2.5 text-right font-semibold tracking-[0.08em]">{r.result.bottom2}</td>
