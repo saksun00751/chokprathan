@@ -86,13 +86,13 @@ export const site: typeof th = {
     latestResults: "Latest results",
     guest: {
       title: "See the real payout rate before you confirm any number",
-      body: "Sign up free in a minute. Get {cashback}% cashback on every bill, and check every deposit and withdrawal.",
+      body: "Sign up free in a minute. Get {cashback}% of your weekly net loss back, and check every deposit and withdrawal.",
     },
     quick: {
       label: "Shortcuts",
       items: {
         promotions: { label: "Promotions", sub: "Bonuses and perks" },
-        cashback: { label: "Cashback", sub: "{cashback}% on every bill" },
+        cashback: { label: "Cashback", sub: "{cashback}% of weekly net loss" },
         affiliate: { label: "Refer friends", sub: "Earn {aff}%" },
         results: { label: "Results", sub: "Latest for every lottery" },
         vouchers: { label: "Vouchers", sub: "Redeem a code" },

@@ -85,13 +85,13 @@ export const site = {
     latestResults: "ผลรางวัลล่าสุด",
     guest: {
       title: "เห็นอัตราจ่ายจริง ก่อนกดยืนยันทุกเลข",
-      body: "สมัครฟรีใน 1 นาที รับคืนยอดเสีย {cashback}% ทุกบิล ฝากถอนตรวจสอบได้ทุกรายการ",
+      body: "สมัครฟรีใน 1 นาที รับคืนยอดเสีย {cashback}% ของยอดเสียสุทธิรายสัปดาห์ ฝากถอนตรวจสอบได้ทุกรายการ",
     },
     quick: {
       label: "เมนูลัด",
       items: {
         promotions: { label: "โปรโมชั่น", sub: "โบนัสและสิทธิพิเศษ" },
-        cashback: { label: "คืนยอดเสีย", sub: "{cashback}% ทุกบิล" },
+        cashback: { label: "คืนยอดเสีย", sub: "{cashback}% ของยอดเสียรายสัปดาห์" },
         affiliate: { label: "แนะนำเพื่อน", sub: "รับ {aff}%" },
         results: { label: "ผลรางวัล", sub: "ทุกหวยล่าสุด" },
         vouchers: { label: "คูปอง", sub: "ใส่รหัสรับเงิน" },

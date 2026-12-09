@@ -86,13 +86,13 @@ export const site: typeof th = {
     latestResults: "ຜົນລາງວັນລ່າສຸດ",
     guest: {
       title: "ເຫັນອັດຕາຈ່າຍແທ້ ກ່ອນກົດຢືນຢັນທຸກເລກ",
-      body: "ສະໝັກຟຣີໃນ 1 ນາທີ ຮັບຄືນຍອດເສຍ {cashback}% ທຸກບິນ ຝາກຖອນກວດສອບໄດ້ທຸກລາຍການ",
+      body: "ສະໝັກຟຣີໃນ 1 ນາທີ ຮັບຄືນຍອດເສຍ {cashback}% ຂອງຍອດເສຍສຸດທິລາຍອາທິດ ຝາກຖອນກວດສອບໄດ້ທຸກລາຍການ",
     },
     quick: {
       label: "ເມນູລັດ",
       items: {
         promotions: { label: "ໂປຣໂມຊັນ", sub: "ໂບນັດ ແລະ ສິດທິພິເສດ" },
-        cashback: { label: "ຄືນຍອດເສຍ", sub: "{cashback}% ທຸກບິນ" },
+        cashback: { label: "ຄືນຍອດເສຍ", sub: "{cashback}% ຂອງຍອດເສຍລາຍອາທິດ" },
         affiliate: { label: "ແນະນຳໝູ່", sub: "ຮັບ {aff}%" },
         results: { label: "ຜົນລາງວັນ", sub: "ທຸກຫວຍລ່າສຸດ" },
         vouchers: { label: "ຄູປອງ", sub: "ໃສ່ລະຫັດຮັບເງິນ" },
