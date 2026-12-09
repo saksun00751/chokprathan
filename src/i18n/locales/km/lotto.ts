@@ -13,7 +13,7 @@ export const lotto: typeof th = {
     runBottom: { label: "រត់ក្រោម", short: "រត់ក្រោម" },
   },
   groups: { thai: "ឆ្នោតថៃ", foreign: "ឆ្នោតបរទេស", stock: "ឆ្នោតភាគហ៊ុន", yiki: "យីគី" },
-  billStatus: { pending: "រង់ចាំលទ្ធផល", won: "ឈ្នះរង្វាន់", lost: "មិនឈ្នះ", cancelled: "បានលុបចោល", refunded: "បានបង្វិលប្រាក់" },
+  billStatus: { pending: "រង់ចាំលទ្ធផល", won: "ឈ្នះរង្វាន់", lost: "មិនឈ្នះ", cancelled: "បានលុបចោល", refunded: "បានបង្វិលប្រាក់", paying: "ចេញលទ្ធផលហើយ · កំពុងត្រួតពិនិត្យ" },
   phase: { upcoming: "មិនទាន់បើក", open: "កំពុងបើក", closed: "រង់ចាំលទ្ធផល", resulted: "ចេញលទ្ធផលហើយ", cancelled: "លុបចោល" },
   tx: {
     deposit: "ដាក់ប្រាក់",

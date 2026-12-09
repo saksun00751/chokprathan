@@ -168,6 +168,7 @@ export const play: typeof th = {
     result: "Result",
     pays: "Pays ×{rate}",
     ifWin: "If it wins",
+    payingNote: "The result is out and is being checked before winnings are paid. If this bill won, the money goes to your wallet once the check is done. You don't need to do anything.",
     totalStake: "Total stake",
     payout: "Winnings",
     rebet: "Play these numbers again",

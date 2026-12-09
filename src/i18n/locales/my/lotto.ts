@@ -13,7 +13,7 @@ export const lotto: typeof th = {
     runBottom: { label: "အောက်ပြေး", short: "အောက်ပြေး" },
   },
   groups: { thai: "ထိုင်းထီ", foreign: "နိုင်ငံခြားထီ", stock: "စတော့ထီ", yiki: "ယီကီ" },
-  billStatus: { pending: "ရလဒ်စောင့်ဆဲ", won: "ဆုပေါက်", lost: "ဆုမပေါက်", cancelled: "ပယ်ဖျက်ပြီး", refunded: "ငွေပြန်အမ်းပြီး" },
+  billStatus: { pending: "ရလဒ်စောင့်ဆဲ", won: "ဆုပေါက်", lost: "ဆုမပေါက်", cancelled: "ပယ်ဖျက်ပြီး", refunded: "ငွေပြန်အမ်းပြီး", paying: "ရလဒ်ထွက်ပြီး · စစ်ဆေးနေသည်" },
   phase: { upcoming: "မဖွင့်သေး", open: "ဖွင့်ထား", closed: "ရလဒ်စောင့်ဆဲ", resulted: "ရလဒ်ထွက်ပြီး", cancelled: "ပယ်ဖျက်" },
   tx: {
     deposit: "ငွေသွင်း",

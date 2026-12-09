@@ -13,7 +13,7 @@ export const lotto: typeof th = {
     runBottom: { label: "ວິ່ງລຸ່ມ", short: "ວິ່ງລຸ່ມ" },
   },
   groups: { thai: "ຫວຍໄທ", foreign: "ຫວຍຕ່າງປະເທດ", stock: "ຫວຍຫຸ້ນ", yiki: "ຢີ່ກີ" },
-  billStatus: { pending: "ລໍຖ້າຜົນ", won: "ຖືກລາງວັນ", lost: "ບໍ່ຖືກລາງວັນ", cancelled: "ຍົກເລີກແລ້ວ", refunded: "ຄືນເງິນແລ້ວ" },
+  billStatus: { pending: "ລໍຖ້າຜົນ", won: "ຖືກລາງວັນ", lost: "ບໍ່ຖືກລາງວັນ", cancelled: "ຍົກເລີກແລ້ວ", refunded: "ຄືນເງິນແລ້ວ", paying: "ອອກຜົນແລ້ວ · ກຳລັງກວດສອບ" },
   phase: { upcoming: "ຍັງບໍ່ເປີດ", open: "ເປີດຮັບ", closed: "ລໍຖ້າຜົນ", resulted: "ອອກຜົນແລ້ວ", cancelled: "ຍົກເລີກ" },
   tx: {
     deposit: "ຝາກເງິນ",

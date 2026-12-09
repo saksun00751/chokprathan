@@ -13,7 +13,7 @@ export const lotto: typeof th = {
     runBottom: { label: "Run Bottom", short: "Run Bottom" },
   },
   groups: { thai: "Thai lotteries", foreign: "International", stock: "Stock lotteries", yiki: "Yiki" },
-  billStatus: { pending: "Pending", won: "Won", lost: "Not won", cancelled: "Cancelled", refunded: "Refunded" },
+  billStatus: { pending: "Pending", won: "Won", lost: "Not won", cancelled: "Cancelled", refunded: "Refunded", paying: "Result out · being checked" },
   phase: { upcoming: "Not open yet", open: "Open", closed: "Awaiting result", resulted: "Resulted", cancelled: "Cancelled" },
   tx: {
     deposit: "Deposit",

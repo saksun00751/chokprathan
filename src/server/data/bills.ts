@@ -1,7 +1,7 @@
 import "server-only";
 import { io } from "next/cache";
 import { billMoney } from "@/domain/bet-packages";
-import type { BillStatus } from "@/domain/labels";
+import { shownStatus, type BillShown, type BillStatus } from "@/domain/labels";
 import type { BetTypeCode, ResultFormat, RoundResult, Segment } from "@/core/rules/types";
 import { lottoName, lottoShort, roundName } from "@/i18n/labels";
 import { getI18n } from "@/i18n/rsc";
@@ -15,6 +15,8 @@ export interface BillListItem {
   id: number;
   code: string;
   status: BillStatus;
+  /** what the badge says: a pending bill whose round has its result reads "paying" */
+  shown: BillShown;
   totalStake: number;
   totalPayout: number;
   createdAt: number;
@@ -48,8 +50,9 @@ export async function getMyBills(userId: number, filter: BillFilter, limit = 50)
     round_no: number | null;
     closes_at: number;
     planned_close: number | null;
+    round_status: string;
   }>(
-    `SELECT b.id, b.code, b.status, b.total_stake, b.total_payout, b.created_at, r.lotto_id, r.round_no, r.closes_at, r.planned_close
+    `SELECT b.id, b.code, b.status, b.total_stake, b.total_payout, b.created_at, r.lotto_id, r.round_no, r.closes_at, r.planned_close, r.status AS round_status
      FROM bills b JOIN rounds r ON r.id = b.round_id
      WHERE b.user_id = ? ${FILTER_SQL[filter]}
      ORDER BY b.created_at DESC LIMIT ?`,
@@ -84,6 +87,7 @@ export async function getMyBills(userId: number, filter: BillFilter, limit = 50)
         id: r.id,
         code: r.code,
         status: r.status,
+        shown: shownStatus(r.status, r.round_status === "resulted"),
         totalStake: r.total_stake,
         totalPayout: r.total_payout,
         createdAt: r.created_at,
@@ -109,6 +113,7 @@ export interface BillDetail {
   id: number;
   code: string;
   status: BillStatus;
+  shown: BillShown;
   /** satang; `paid` is what left the wallet, `stake` is before the discount. */
   money: ReturnType<typeof billMoney>;
   totalPayout: number;
@@ -155,6 +160,7 @@ export async function getMyBill(userId: number, billId: number): Promise<BillDet
     id: b.id,
     code: b.code,
     status: b.status,
+    shown: shownStatus(b.status, round.status === "resulted"),
     money: billMoney({ totalPaid: b.total_stake, discount: b.discount, packageId: b.package_id }, config),
     totalPayout: b.total_payout,
     createdAt: b.created_at,

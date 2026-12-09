@@ -40,7 +40,8 @@ async function BillBody({ params }: Pick<PageProps<"/[lang]/bills/[billId]">, "p
   const [bill, { lang, t }] = await Promise.all([getMyBill(viewer.id, id), getI18n()]);
   if (!bill) notFound();
   const bl = t.play.bill;
-  const status = { tone: BILL_TONE[bill.status], label: t.lotto.billStatus[bill.status] };
+  const status = { tone: BILL_TONE[bill.shown], label: t.lotto.billStatus[bill.shown] };
+  const paying = bill.shown === "paying";
   const groups = BET_TYPE_ORDER.flatMap((code) => {
     const list = bill.items.filter((i) => i.betType === code);
     return list.length ? [{ code, list }] : [];
@@ -78,6 +79,11 @@ async function BillBody({ params }: Pick<PageProps<"/[lang]/bills/[billId]">, "p
           <Badge tone={status.tone}>{status.label}</Badge>
         </header>
 
+        {paying && (
+          <p role="status" className="mx-5 mb-4 rounded-control bg-warning-soft px-4 py-3 text-sm text-warning">
+            {bl.payingNote}
+          </p>
+        )}
         {bill.round.result && (
           <div className="mx-5 mb-4 rounded-control bg-panel p-4">
             <p className="mb-2 text-xs font-medium text-ink-3">{bl.result}</p>
@@ -106,6 +112,8 @@ async function BillBody({ params }: Pick<PageProps<"/[lang]/bills/[billId]">, "p
                     <span className="text-right text-sm">
                       {item.status === "won" ? (
                         <span className="tnum font-semibold text-gold-text">+฿{formatBaht(item.payout, { decimals: "auto" })}</span>
+                      ) : item.status === "pending" && paying ? (
+                        <span className="text-ink-3">{t.lotto.billStatus.paying}</span>
                       ) : item.status === "pending" ? (
                         <span className="text-ink-3">
                           {bl.ifWin} <span className="tnum font-medium text-ink">฿{formatBaht(item.potential, { decimals: "auto" })}</span>

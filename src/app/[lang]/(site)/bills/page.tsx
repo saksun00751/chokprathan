@@ -57,7 +57,7 @@ async function BillsBody({ searchParams }: Pick<PageProps<"/[lang]/bills">, "sea
       ) : (
         <Card className="divide-y divide-line">
           {bills.map((b) => {
-            const status = { tone: BILL_TONE[b.status], label: t.lotto.billStatus[b.status] };
+            const status = { tone: BILL_TONE[b.shown], label: t.lotto.billStatus[b.shown] };
             return (
               <Link key={b.id} href={`/bills/${b.id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-panel">
                 <Flag code={b.flag} className="size-8" />

@@ -12,7 +12,7 @@ export const lotto = {
     runBottom: { label: "วิ่งล่าง", short: "วิ่งล่าง" },
   },
   groups: { thai: "หวยไทย", foreign: "หวยต่างประเทศ", stock: "หวยหุ้น", yiki: "ยี่กี" },
-  billStatus: { pending: "รอผล", won: "ถูกรางวัล", lost: "ไม่ถูกรางวัล", cancelled: "ยกเลิกแล้ว", refunded: "คืนเงินแล้ว" },
+  billStatus: { pending: "รอผล", won: "ถูกรางวัล", lost: "ไม่ถูกรางวัล", cancelled: "ยกเลิกแล้ว", refunded: "คืนเงินแล้ว", paying: "ออกผลแล้ว · กำลังตรวจสอบ" },
   phase: { upcoming: "ยังไม่เปิด", open: "เปิดรับ", closed: "รอผล", resulted: "ออกผลแล้ว", cancelled: "ยกเลิก" },
   tx: {
     deposit: "ฝากเงิน",
